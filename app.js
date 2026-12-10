@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -105,7 +105,93 @@ const T = {
   downloadApk:  {ru:'Скачать приложение для Android (APK)', uzc:'Android учун иловани юклаб олиш (APK)', uzl:'Android uchun ilovani yuklab olish (APK)', en:'Download the Android app (APK)'},
   apkUpdate:    {ru:'Скачивается новая версия APK — установите её поверх, данные сохранятся', uzc:'APK нинг янги версияси юкланмоқда — устидан ўрнатинг, маълумотлар сақланади', uzl:"APK ning yangi versiyasi yuklanmoqda — ustidan o'rnating, ma'lumotlar saqlanadi", en:'Downloading the new APK — install it over the old one, your data stays'},
   sum:          {ru:'сум', uzc:'сўм', uzl:"so'm", en:'sum'},
+  tabFood:      {ru:'Продукты', uzc:'Маҳсулот', uzl:'Mahsulot', en:'Groceries'},
+  foodTitle:    {ru:'Продукты и цены', uzc:'Маҳсулотлар ва нархлар', uzl:'Mahsulotlar va narxlar', en:'Groceries & prices'},
+  segList:      {ru:'Список', uzc:'Рўйхат', uzl:"Ro'yxat", en:'List'},
+  segPrices:    {ru:'Цены', uzc:'Нархлар', uzl:'Narxlar', en:'Prices'},
+  segStores:    {ru:'Магазины', uzc:'Дўконлар', uzl:"Do'konlar", en:'Stores'},
+  emptyList:    {ru:'Список продуктов пуст. Нажмите «+», чтобы выбрать, что купить.', uzc:'Маҳсулотлар рўйхати бўш. Нима сотиб олишни танлаш учун «+» ни босинг.', uzl:"Mahsulotlar ro'yxati bo'sh. Nima sotib olishni tanlash uchun «+» ni bosing.", en:'The grocery list is empty. Tap “+” to choose what to buy.'},
+  emptyStores:  {ru:'Добавьте магазины, где покупаете продукты (например, Korzinka, Makro, базар). Потом впишите цены — и будет видно, где дешевле.', uzc:'Маҳсулот оладиган дўконларингизни қўшинг (масалан, Korzinka, Makro, бозор). Кейин нархларни ёзинг — қаерда арзонлиги кўринади.', uzl:"Mahsulot oladigan do'konlaringizni qo'shing (masalan, Korzinka, Makro, bozor). Keyin narxlarni yozing — qayerda arzonligi ko'rinadi.", en:'Add the stores where you buy groceries (e.g. Korzinka, Makro, the bazaar). Then enter prices to see where it is cheaper.'},
+  goStores:     {ru:'Добавить магазины', uzc:'Дўконларни қўшиш', uzl:"Do'konlarni qo'shish", en:'Add stores'},
+  noStoresHint: {ru:'Чтобы вписать цены, сначала добавьте магазины во вкладке «Магазины».', uzc:'Нархларни ёзиш учун аввал «Дўконлар» бўлимида дўкон қўшинг.', uzl:"Narxlarni yozish uchun avval «Do'konlar» bo'limida do'kon qo'shing.", en:'To enter prices, first add stores in the “Stores” tab.'},
+  cheapestAt:   {ru:'Дешевле всего: %s', uzc:'Энг арзон: %s', uzl:'Eng arzon: %s', en:'Cheapest: %s'},
+  priceDiff:    {ru:'Разница до %s', uzc:'Фарқи %s гача', uzl:'Farqi %s gacha', en:'Up to %s difference'},
+  noPrice:      {ru:'Цена не указана', uzc:'Нарх кўрсатилмаган', uzl:"Narx ko'rsatilmagan", en:'No price yet'},
+  inCart:       {ru:'Уже в корзине', uzc:'Саватда', uzl:'Savatda', en:'In the cart'},
+  finishShop:   {ru:'Завершить покупку', uzc:'Харидни якунлаш', uzl:'Xaridni yakunlash', en:'Finish shopping'},
+  finishAsk:    {ru:'Купленные продукты (%n) убраны из списка. Записать эту покупку в расходы?', uzc:'Сотиб олинган маҳсулотлар (%n) рўйхатдан олинди. Бу харид харажатларга ёзилсинми?', uzl:"Sotib olingan mahsulotlar (%n) ro'yxatdan olindi. Bu xarid xarajatlarga yozilsinmi?", en:'Bought items (%n) were removed from the list. Record this shopping as an expense?'},
+  listCheap:    {ru:'Если брать каждый продукт там, где дешевле', uzc:'Ҳар бир маҳсулотни арзон жойдан олсангиз', uzl:'Har bir mahsulotni arzon joydan olsangiz', en:'Buying each item where it is cheapest'},
+  allInStore:   {ru:'Всё в одном магазине', uzc:'Ҳаммаси битта дўконда', uzl:"Hammasi bitta do'konda", en:'Everything in one store'},
+  missingN:     {ru:'Нет цены: %n', uzc:'Нархи йўқ: %n', uzl:"Narxi yo'q: %n", en:'No price: %n'},
+  bestStore:    {ru:'Выгоднее всего', uzc:'Энг фойдали', uzl:'Eng foydali', en:'Best deal'},
+  saveUpTo:     {ru:'Экономия %s', uzc:'Тежаш %s', uzl:'Tejash %s', en:'Save %s'},
+  newProduct:   {ru:'Новый продукт', uzc:'Янги маҳсулот', uzl:'Yangi mahsulot', en:'New product'},
+  editProduct:  {ru:'Изменить продукт', uzc:'Маҳсулотни таҳрирлаш', uzl:'Mahsulotni tahrirlash', en:'Edit product'},
+  fUnit:        {ru:'Единица измерения', uzc:'Ўлчов бирлиги', uzl:"O'lchov birligi", en:'Unit'},
+  priceIn:      {ru:'Цена в «%s»', uzc:'«%s» даги нарх', uzl:'«%s» dagi narx', en:'Price at “%s”'},
+  newStore:     {ru:'Новый магазин', uzc:'Янги дўкон', uzl:"Yangi do'kon", en:'New store'},
+  editStore:    {ru:'Изменить магазин', uzc:'Дўконни таҳрирлаш', uzl:"Do'konni tahrirlash", en:'Edit store'},
+  storeName:    {ru:'Название магазина', uzc:'Дўкон номи', uzl:"Do'kon nomi", en:'Store name'},
+  storeDelAsk:  {ru:'Удалить магазин «%s»? Его цены (%n) тоже удалятся.', uzc:'«%s» дўкони ўчирилсинми? Унинг нархлари (%n) ҳам ўчади.', uzl:"«%s» do'koni o'chirilsinmi? Uning narxlari (%n) ham o'chadi.", en:'Delete store “%s”? Its %n prices will be deleted too.'},
+  tSavedProduct:{ru:'Продукт «%s» сохранён', uzc:'«%s» маҳсулоти сақланди', uzl:'«%s» mahsuloti saqlandi', en:'Product “%s” saved'},
+  tSavedStore:  {ru:'Магазин «%s» сохранён', uzc:'«%s» дўкони сақланди', uzl:"«%s» do'koni saqlandi", en:'Store “%s” saved'},
+  tAddedList:   {ru:'«%s» добавлено в список продуктов', uzc:'«%s» маҳсулотлар рўйхатига қўшилди', uzl:"«%s» mahsulotlar ro'yxatiga qo'shildi", en:'“%s” added to the grocery list'},
+  tRemovedList: {ru:'«%s» убрано из списка продуктов', uzc:'«%s» маҳсулотлар рўйхатидан олинди', uzl:"«%s» mahsulotlar ro'yxatidan olindi", en:'“%s” removed from the grocery list'},
+  addToList:    {ru:'Что купить', uzc:'Нима сотиб олиш керак', uzl:'Nima sotib olish kerak', en:'What to buy'},
+  search:       {ru:'Поиск продукта', uzc:'Маҳсулот қидириш', uzl:'Mahsulot qidirish', en:'Search product'},
+  createX:      {ru:'Создать «%s»', uzc:'«%s» яратиш', uzl:'«%s» yaratish', en:'Create “%s”'},
+  done:         {ru:'Готово', uzc:'Тайёр', uzl:'Tayyor', en:'Done'},
+  inList:       {ru:'В списке', uzc:'Рўйхатда', uzl:"Ro'yxatda", en:'In the list'},
+  toList:       {ru:'В список', uzc:'Рўйхатга', uzl:"Ro'yxatga", en:'Add to list'},
+  pricesCount:  {ru:'Цен: %n', uzc:'Нархлар: %n', uzl:'Narxlar: %n', en:'Prices: %n'},
+  cheapestN:    {ru:'Дешевле всех: %n', uzc:'Энг арзони: %n', uzl:'Eng arzoni: %n', en:'Cheapest for: %n'},
+  theme:        {ru:'Тема оформления', uzc:'Безак мавзуси', uzl:'Bezak mavzusi', en:'Theme'},
+  themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
 };
+const THEMES = [
+  ['warm',     '#f6f2ea', '#fffdf8', '#c2643b', {ru:'Тёплая', uzc:'Илиқ', uzl:'Iliq', en:'Warm'}],
+  ['light',    '#f3f4f6', '#ffffff', '#2f6fd6', {ru:'Светлая', uzc:'Ёруғ', uzl:"Yorug'", en:'Light'}],
+  ['mint',     '#edf5f0', '#fbfefc', '#2f8a5b', {ru:'Мятная', uzc:'Ялпиз', uzl:'Yalpiz', en:'Mint'}],
+  ['lavender', '#f3f1f8', '#fdfcff', '#7a5bc4', {ru:'Лавандовая', uzc:'Лаванда', uzl:'Lavanda', en:'Lavender'}],
+  ['rose',     '#faf0f2', '#fffcfd', '#c84f72', {ru:'Розовая', uzc:'Пушти', uzl:'Pushti', en:'Rose'}],
+  ['dark',     '#161719', '#212327', '#e0895a', {ru:'Тёмная', uzc:'Қоронғи', uzl:"Qorong'i", en:'Dark'}],
+  ['night',    '#0f1622', '#17202f', '#5b9cf0', {ru:'Ночная', uzc:'Тунги', uzl:'Tungi', en:'Night'}],
+];
+const UNITS = {
+  pcs:  {ru:'шт', uzc:'дона', uzl:'dona', en:'pcs'},
+  kg:   {ru:'кг', uzc:'кг', uzl:'kg', en:'kg'},
+  l:    {ru:'л', uzc:'л', uzl:'l', en:'l'},
+  pack: {ru:'уп.', uzc:'қадоқ', uzl:'qadoq', en:'pack'},
+  ten:  {ru:'10 шт', uzc:'10 дона', uzl:'10 dona', en:'10 pcs'},
+};
+const PRESET_PRODUCTS = [
+  ['bread','pcs',{ru:'Хлеб', uzc:'Нон', uzl:'Non', en:'Bread'}],
+  ['milk','l',{ru:'Молоко', uzc:'Сут', uzl:'Sut', en:'Milk'}],
+  ['eggs','ten',{ru:'Яйца', uzc:'Тухум', uzl:'Tuxum', en:'Eggs'}],
+  ['beef','kg',{ru:'Говядина', uzc:'Мол гўшти', uzl:"Mol go'shti", en:'Beef'}],
+  ['chicken','kg',{ru:'Курица', uzc:'Товуқ гўшти', uzl:"Tovuq go'shti", en:'Chicken'}],
+  ['rice','kg',{ru:'Рис', uzc:'Гуруч', uzl:'Guruch', en:'Rice'}],
+  ['flour','kg',{ru:'Мука', uzc:'Ун', uzl:'Un', en:'Flour'}],
+  ['sugar','kg',{ru:'Сахар', uzc:'Шакар', uzl:'Shakar', en:'Sugar'}],
+  ['oil','l',{ru:'Масло растительное', uzc:'Ўсимлик ёғи', uzl:"O'simlik yog'i", en:'Vegetable oil'}],
+  ['butter','pack',{ru:'Масло сливочное', uzc:'Сариёғ', uzl:"Sariyog'", en:'Butter'}],
+  ['potato','kg',{ru:'Картошка', uzc:'Картошка', uzl:'Kartoshka', en:'Potatoes'}],
+  ['onion','kg',{ru:'Лук', uzc:'Пиёз', uzl:'Piyoz', en:'Onions'}],
+  ['carrot','kg',{ru:'Морковь', uzc:'Сабзи', uzl:'Sabzi', en:'Carrots'}],
+  ['tomato','kg',{ru:'Помидоры', uzc:'Помидор', uzl:'Pomidor', en:'Tomatoes'}],
+  ['cucumber','kg',{ru:'Огурцы', uzc:'Бодринг', uzl:'Bodring', en:'Cucumbers'}],
+  ['apple','kg',{ru:'Яблоки', uzc:'Олма', uzl:'Olma', en:'Apples'}],
+  ['banana','kg',{ru:'Бананы', uzc:'Банан', uzl:'Banan', en:'Bananas'}],
+  ['tea','pack',{ru:'Чай', uzc:'Чой', uzl:'Choy', en:'Tea'}],
+  ['salt','pack',{ru:'Соль', uzc:'Туз', uzl:'Tuz', en:'Salt'}],
+  ['pasta','pack',{ru:'Макароны', uzc:'Макарон', uzl:'Makaron', en:'Pasta'}],
+  ['buckwheat','kg',{ru:'Гречка', uzc:'Гречка', uzl:'Grechka', en:'Buckwheat'}],
+  ['cheese','kg',{ru:'Сыр', uzc:'Пишлоқ', uzl:'Pishloq', en:'Cheese'}],
+  ['kefir','l',{ru:'Кефир', uzc:'Кефир', uzl:'Kefir', en:'Kefir'}],
+  ['cottage','kg',{ru:'Творог', uzc:'Творог', uzl:'Tvorog', en:'Cottage cheese'}],
+  ['sourcream','pack',{ru:'Сметана', uzc:'Қаймоқ', uzl:'Qaymoq', en:'Sour cream'}],
+  ['water','pcs',{ru:'Вода питьевая', uzc:'Ичимлик суви', uzl:'Ichimlik suvi', en:'Drinking water'}],
+];
 const MONTHS = {
   ru:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
   uzc:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
@@ -142,10 +228,21 @@ function freshState() {
   return {
     lang: 'ru', goals: [], tasks: [], buys: [], expenses: [],
     cats: DEFAULT_CATS.map(([id, color, names]) => ({ id, color, names })),
+    theme: 'warm', stores: [], products: seedProducts(),
   };
+}
+function seedProducts() {
+  return PRESET_PRODUCTS.map(([key, unit, names]) => ({ id: 'p_' + key, names, unit, prices: {}, pdates: {}, inList: false, qty: 1, got: false }));
+}
+function normalize() {
+  S.theme = THEMES.some(x => x[0] === S.theme) ? S.theme : 'warm';
+  if (!Array.isArray(S.stores)) S.stores = [];
+  if (!Array.isArray(S.products)) S.products = seedProducts();
+  S.products.forEach(p => { p.prices = p.prices || {}; p.pdates = p.pdates || {}; p.qty = +p.qty > 0 ? +p.qty : 1; });
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch { S = freshState(); }
+normalize();
 const persist = () => localStorage.setItem(KEY, JSON.stringify(S));
 let tab = localStorage.getItem(KEY + '.tab') || 'tasks';
 let monthCursor = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
@@ -264,6 +361,7 @@ function openForm({ title, fields, onSave, onDelete }) {
       case 'select': return `${lab}<button type="button" class="input picker" data-k="${f.key}" data-pick="select"></button>`;
       case 'priority': return `${lab}<div class="chips-pick" data-k="${f.key}">${prOpts.map(([v, k]) => `<button type="button" data-v="${v}">${t(k)}</button>`).join('')}</div>`;
       case 'amount': return `${lab}<input class="input" inputmode="numeric" data-k="${f.key}" placeholder="0" value="${vals[f.key] ? fmtNum(vals[f.key]) : ''}">`;
+      case 'hint': return `<div class="hint">${esc(f.label)}</div>`;
       case 'range': return `<label>${esc(f.label)}: <b data-rv>${vals[f.key]}%</b></label><input type="range" min="0" max="100" step="5" data-k="${f.key}" value="${vals[f.key]}">`;
       default: return `${lab}<input class="input" data-k="${f.key}" value="${esc(vals[f.key])}">`;
     }
@@ -492,6 +590,206 @@ function renderMoney() {
     ${list.length ? `<h3>${t('records')} · ${list.length}</h3>${list.map(item).join('')}` : `<div class="empty"><div class="big">💸</div>${t('emptyMoney')}</div>`}`;
 }
 
+/* ================= GROCERIES ================= */
+let foodSeg = localStorage.getItem(KEY + '.food') || 'list';
+let pQuery = '';
+const unitName = u => (UNITS[u] || UNITS.pcs)[S.lang];
+const unitOptions = () => Object.keys(UNITS).map(k => ({ value: k, label: unitName(k) }));
+const prodName = p => p.name || p.names[S.lang] || p.names.ru;
+const storeById = id => S.stores.find(s => s.id === id);
+const byName = (a, b) => prodName(a).localeCompare(prodName(b));
+// Цены продукта по магазинам, от дешёвой к дорогой
+const priceList = p => S.stores.filter(s => +p.prices[s.id] > 0).map(s => ({ s, v: +p.prices[s.id] })).sort((a, b) => a.v - b.v);
+const qtyStep = p => (p.unit === 'kg' || p.unit === 'l') ? 0.5 : 1;
+const fmtQty = q => String(Math.round(q * 10) / 10).replace('.', S.lang === 'en' ? '.' : ',');
+
+function productForm(p) {
+  const fields = [
+    { key: 'name', type: 'text', label: t('fName'), value: p ? prodName(p) : '', required: true },
+    { key: 'unit', type: 'select', label: t('fUnit'), value: p?.unit || 'pcs', options: unitOptions() },
+  ];
+  if (S.stores.length) S.stores.forEach(s => fields.push({ key: 'pr_' + s.id, type: 'amount', label: t('priceIn', s.name), value: p?.prices[s.id] }));
+  else fields.push({ key: 'hint', type: 'hint', label: t('noStoresHint') });
+  openForm({
+    title: p ? t('editProduct') : t('newProduct'),
+    fields,
+    onSave: v => {
+      const item = p || { id: uid(), names: null, prices: {}, pdates: {}, inList: foodSeg === 'list', qty: 1, got: false };
+      if (!p || v.name !== prodName(p)) item.name = v.name;
+      item.unit = v.unit;
+      S.stores.forEach(s => {
+        const nv = +v['pr_' + s.id] || 0;
+        if (nv > 0) { if (nv !== +item.prices[s.id]) item.pdates[s.id] = todayIso(); item.prices[s.id] = nv; }
+        else { delete item.prices[s.id]; delete item.pdates[s.id]; }
+      });
+      if (!p) S.products.push(item);
+      persist(); render(); toast(t('tSavedProduct', v.name));
+    },
+    onDelete: p && (() => delItem('products', p, prodName(p))),
+  });
+}
+function storeForm(s) {
+  openForm({
+    title: s ? t('editStore') : t('newStore'),
+    fields: [{ key: 'name', type: 'text', label: t('storeName'), value: s?.name, required: true }],
+    onSave: v => {
+      if (s) s.name = v.name; else S.stores.push({ id: uid(), name: v.name });
+      persist(); render(); toast(t('tSavedStore', v.name));
+    },
+    onDelete: s && (async () => {
+      const n = S.products.filter(p => +p.prices[s.id] > 0).length;
+      const yes = await confirmBox({ title: t('confirmTitle'), msg: t('storeDelAsk', s.name, n), ok: t('del') });
+      if (!yes) return;
+      S.products.forEach(p => { delete p.prices[s.id]; delete p.pdates[s.id]; });
+      S.stores = S.stores.filter(x => x.id !== s.id); persist(); render(); toast(t('tDeleted', s.name));
+    }),
+  });
+}
+function setInList(p, on) {
+  p.inList = on; p.got = false; if (!on) p.qty = 1;
+  toast(t(on ? 'tAddedList' : 'tRemovedList', prodName(p)));
+}
+function addToListSheet() {
+  let q = '';
+  sheet(`<h4>${t('addToList')}</h4><input class="input" id="alq" placeholder="${t('search')}" autocomplete="off">
+    <div class="pick-list" id="alist"></div>
+    <div class="actions"><button class="btn" data-a="done">${t('done')}</button></div>`, (el, close) => {
+    const box = el.querySelector('#alist'), inp = el.querySelector('#alq');
+    const draw = () => {
+      const ql = q.trim().toLowerCase();
+      const items = S.products.filter(p => !ql || prodName(p).toLowerCase().includes(ql)).sort(byName);
+      const exact = S.products.some(p => prodName(p).toLowerCase() === ql);
+      box.innerHTML = (ql && !exact ? `<button class="pick new" data-new>+ ${esc(t('createX', q.trim()))}</button>` : '') +
+        items.map(p => { const b = priceList(p)[0];
+          return `<button class="pick ${p.inList ? 'on' : ''}" data-p="${p.id}"><span class="check ${p.inList ? 'on' : ''}"></span><span>${esc(prodName(p))}</span>${b ? `<small>${fmtMoney(b.v)} / ${unitName(p.unit)}</small>` : ''}</button>`; }).join('');
+    };
+    draw();
+    inp.oninput = () => { q = inp.value; draw(); };
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.new !== undefined) {
+        const p = { id: uid(), name: q.trim().replace(/^./, c => c.toUpperCase()), names: null, unit: 'pcs', prices: {}, pdates: {}, inList: false, qty: 1, got: false };
+        S.products.push(p); setInList(p, true); q = ''; inp.value = '';
+      } else {
+        const p = S.products.find(x => x.id === b.dataset.p); setInList(p, !p.inList);
+      }
+      persist(); draw(); render();
+    };
+    el.querySelector('[data-a=done]').onclick = close;
+  });
+}
+async function finishShopping() {
+  const got = S.products.filter(p => p.inList && p.got);
+  if (!got.length) return;
+  let est = 0; got.forEach(p => { const b = priceList(p)[0]; if (b) est += b.v * p.qty; });
+  const names = got.map(prodName).join(', ');
+  got.forEach(p => { p.inList = false; p.got = false; p.qty = 1; });
+  persist(); render();
+  const yes = await confirmBox({ title: t('askExpTitle'), msg: t('finishAsk', got.length), ok: t('addExp'), okClass: 'green', cancel: t('skip') });
+  if (yes) expenseForm(null, { amount: Math.round(est) || '', cat: catById('food') ? 'food' : 'other', title: names.length > 120 ? names.slice(0, 117) + '…' : names, date: todayIso() });
+}
+
+function renderFood() {
+  const seg = [['list', 'segList'], ['prices', 'segPrices'], ['stores', 'segStores']]
+    .map(([v, k]) => `<button data-seg="${v}" class="${foodSeg === v ? 'on' : ''}">${t(k)}</button>`).join('');
+  return `<h2>${t('foodTitle')}</h2><div class="seg">${seg}</div>` + ({ list: renderFoodList, prices: renderFoodPrices, stores: renderFoodStores }[foodSeg] || renderFoodList)();
+}
+function renderFoodList() {
+  const list = S.products.filter(p => p.inList);
+  const noStores = !S.stores.length ? `<div class="card"><div class="hint" style="background:none;padding:0">${t('emptyStores')}</div>
+    <div style="margin-top:10px"><button class="btn ghost small" data-gostores>+ ${t('goStores')}</button></div></div>` : '';
+  if (!list.length) return noStores + empty('🧺', 'emptyList');
+  const todo = list.filter(p => !p.got).sort(byName), got = list.filter(p => p.got).sort(byName);
+  // группы по магазину, где продукт дешевле всего
+  const groups = new Map(), nop = [];
+  let cheap = 0;
+  todo.forEach(p => {
+    const b = priceList(p)[0];
+    if (!b) return nop.push(p);
+    cheap += b.v * p.qty;
+    if (!groups.has(b.s.id)) groups.set(b.s.id, []);
+    groups.get(b.s.id).push(p);
+  });
+  const per = S.stores.map(s => {
+    let sum = 0, miss = 0;
+    todo.forEach(p => { const v = +p.prices[s.id]; if (v > 0) sum += v * p.qty; else if (priceList(p).length) miss++; });
+    return { s, sum, miss };
+  }).filter(r => r.sum > 0).sort((a, b) => a.miss - b.miss || a.sum - b.sum);
+  const bestFull = per.find(r => r.miss === 0);
+  const summary = cheap > 0 ? `<div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('listCheap')}</div>
+    <div class="total">${fmtMoney(cheap)}</div>
+    ${per.length > 1 ? `<h3 style="margin:12px 0 4px">${t('allInStore')}</h3>` + per.map(r => `<div class="cat-row"><span>${esc(r.s.name)}
+      ${r === bestFull && per.length > 1 ? `<span class="chip low">${t('bestStore')}</span>` : ''}${r.miss ? `<span class="chip">${t('missingN', r.miss)}</span>` : ''}</span>
+      <span>${fmtMoney(r.sum)}</span></div>`).join('') : ''}</div>` : '';
+  const card = p => {
+    const pl = priceList(p), b = pl[0], worst = pl[pl.length - 1];
+    return `<div class="card item ${p.got ? 'done' : ''}" data-pid="${p.id}">
+      <button class="check ${p.got ? 'on' : ''}" data-got></button>
+      <div class="body"><div class="name">${esc(prodName(p))}</div>
+      <div class="meta">${b ? `<b style="color:var(--ink)">${fmtMoney(b.v * p.qty)}</b><span>· ${fmtMoney(b.v)} / ${unitName(p.unit)}</span>` : `<span class="chip">${t('noPrice')}</span>`}
+      ${pl.length > 1 && worst.v > b.v ? `<span class="chip low">${t('saveUpTo', fmtMoney((worst.v - b.v) * p.qty))}</span>` : ''}</div>
+      ${p.got ? '' : `<div class="qty"><button data-q="-1">−</button><span>${fmtQty(p.qty)} ${unitName(p.unit)}</span><button data-q="1">+</button></div>`}</div>
+      <button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
+  };
+  return noStores + summary +
+    [...groups.entries()].map(([sid, arr]) => `<h3 class="store-h">${esc(storeById(sid).name)} · ${arr.length}</h3>${arr.map(card).join('')}`).join('') +
+    (nop.length ? `<h3>${t('noPrice')} · ${nop.length}</h3>${nop.map(card).join('')}` : '') +
+    (got.length ? `<h3>${t('inCart')} · ${got.length}</h3>${got.map(card).join('')}
+      <button class="btn green" style="width:100%;margin-top:4px" id="finishShop">${t('finishShop')}</button>` : '');
+}
+function renderFoodPrices() {
+  const card = p => {
+    const pl = priceList(p);
+    const diff = pl.length > 1 ? pl[pl.length - 1].v - pl[0].v : 0;
+    return `<div class="card item" data-pid="${p.id}" data-name="${esc(prodName(p).toLowerCase())}">
+      <div class="body"><div class="name">${esc(prodName(p))} <span class="unit">/ ${unitName(p.unit)}</span></div>
+      ${pl.length ? `<div class="prices">${pl.map((r, i) => `<div class="price-row ${i === 0 && diff > 0 ? 'best' : ''}"><span>${esc(r.s.name)}</span>
+        <span>${fmtMoney(r.v)}${p.pdates[r.s.id] ? `<small>${fmtDate(p.pdates[r.s.id])}</small>` : ''}</span></div>`).join('')}</div>` : `<div class="meta"><span class="chip">${t('noPrice')}</span></div>`}
+      ${diff > 0 ? `<div class="meta"><span class="chip low">${t('cheapestAt', esc(pl[0].s.name))}</span><span>${t('priceDiff', fmtMoney(diff))} (${Math.round(diff / pl[pl.length - 1].v * 100)}%)</span></div>` : ''}
+      <div class="goal-actions"><button class="btn ghost small ${p.inList ? 'on' : ''}" data-tolist>${p.inList ? '✓ ' + t('inList') : '+ ' + t('toList')}</button></div>
+      </div><button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
+  };
+  return `<input class="input search" id="pSearch" placeholder="${t('search')}" value="${esc(pQuery)}" autocomplete="off">` +
+    (S.stores.length ? '' : `<div class="card"><div class="hint" style="background:none;padding:0">${t('noStoresHint')}</div>
+      <div style="margin-top:10px"><button class="btn ghost small" data-gostores>+ ${t('goStores')}</button></div></div>`) +
+    [...S.products].sort(byName).map(card).join('');
+}
+function filterPrices() {
+  const q = pQuery.trim().toLowerCase();
+  document.querySelectorAll('#view [data-name]').forEach(c => c.classList.toggle('hidden', !!q && !c.dataset.name.includes(q)));
+}
+function renderFoodStores() {
+  if (!S.stores.length) return empty('🏪', 'emptyStores');
+  return S.stores.map(s => {
+    const n = S.products.filter(p => +p.prices[s.id] > 0).length;
+    const best = S.products.filter(p => { const pl = priceList(p); return pl.length > 1 && pl[0].s.id === s.id && pl[0].v < pl[pl.length - 1].v; }).length;
+    return `<div class="card item" data-sid="${s.id}"><div class="body"><div class="name">${esc(s.name)}</div>
+      <div class="meta"><span class="chip">${t('pricesCount', n)}</span>${best ? `<span class="chip low">${t('cheapestN', best)}</span>` : ''}</div></div>
+      <button class="icon-btn" data-sedit>${ICON.edit}</button></div>`;
+  }).join('');
+}
+function foodClick(e) {
+  const sg = e.target.closest('[data-seg]');
+  if (sg) { foodSeg = sg.dataset.seg; localStorage.setItem(KEY + '.food', foodSeg); render(); return; }
+  if (e.target.closest('[data-gostores]')) { foodSeg = 'stores'; localStorage.setItem(KEY + '.food', foodSeg); render(); return storeForm(); }
+  if (e.target.closest('#finishShop')) return finishShopping();
+  const pc = e.target.closest('[data-pid]'), p = pc && S.products.find(x => x.id === pc.dataset.pid);
+  if (p) {
+    if (e.target.closest('[data-got]')) { p.got = !p.got; persist(); render(); return; }
+    const q = e.target.closest('[data-q]');
+    if (q) {
+      const st = qtyStep(p), nq = Math.round((p.qty + +q.dataset.q * st) * 10) / 10;
+      if (nq < st) setInList(p, false); else p.qty = nq;
+      persist(); render(); return;
+    }
+    if (e.target.closest('[data-tolist]')) { setInList(p, !p.inList); if (p.inList) p.qty = 1; persist(); render(); filterPrices(); return; }
+    if (e.target.closest('[data-pedit]') || (foodSeg === 'prices' && !e.target.closest('button'))) return productForm(p);
+    return;
+  }
+  const sc = e.target.closest('[data-sid]');
+  if (sc) storeForm(storeById(sc.dataset.sid));
+}
+
 /* ================= SETTINGS ================= */
 function renderSettings() {
   const cats = S.cats.map(c => `<div class="set-row" data-cat="${c.id}"><span><span class="dot" style="background:${c.color}"></span>${esc(catName(c))}</span>
@@ -499,6 +797,9 @@ function renderSettings() {
   return `<h2>${t('tabSettings')}</h2>
     <div class="card"><div class="field" style="margin:0"><label>${t('language')}</label>
       <button class="input picker" id="langPick"><span>${LANGS.find(l => l[0] === S.lang)[1]}</span>${ICON.down}</button></div></div>
+    <h3>${t('theme')}</h3>
+    <div class="card themes">${THEMES.map(([id, bg, card, acc, names]) => `<button data-theme-pick="${id}" class="${S.theme === id ? 'on' : ''}">
+      <span class="sw" style="background:${bg}"><i style="background:${card}"></i><b style="background:${acc}"></b></span><span>${names[S.lang]}</span></button>`).join('')}</div>
     <h3>${t('categories')}</h3>
     <div class="card">${cats}<div style="margin-top:10px"><button class="btn ghost small" id="addCat">+ ${t('addCategory')}</button></div></div>
     <h3>${t('backup')}</h3>
@@ -517,11 +818,18 @@ async function delItem(coll, item, label) {
   if (!yes) return;
   S[coll] = S[coll].filter(i => i.id !== item.id); persist(); render(); toast(t('tDeleted', name));
 }
-const RENDER = { goals: renderGoals, tasks: renderTasks, buy: renderBuy, money: renderMoney, settings: renderSettings };
+const RENDER = { goals: renderGoals, tasks: renderTasks, buy: renderBuy, food: renderFood, money: renderMoney, settings: renderSettings };
 const COLL = { goals: 'goals', tasks: 'tasks', buy: 'buys', money: 'expenses' };
-const FORM = { goals: goalForm, tasks: taskForm, buy: buyForm, money: expenseForm };
+const FORM = { goals: goalForm, tasks: taskForm, buy: buyForm, money: expenseForm,
+  food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'stores' ? storeForm() : addToListSheet() };
 
+function applyTheme() {
+  const th = THEMES.find(x => x[0] === S.theme) || THEMES[0];
+  document.documentElement.dataset.theme = th[0];
+  document.querySelector('meta[name=theme-color]').setAttribute('content', th[1]);
+}
 function applyStatic() {
+  applyTheme();
   document.documentElement.lang = S.lang === 'en' ? 'en' : S.lang === 'ru' ? 'ru' : 'uz';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   const d = new Date();
@@ -529,7 +837,9 @@ function applyStatic() {
 }
 function render() {
   applyStatic();
+  if (!RENDER[tab]) tab = 'tasks';
   $('#view').innerHTML = RENDER[tab]();
+  if (tab === 'food' && foodSeg === 'prices') filterPrices();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#fab').classList.toggle('hidden', tab === 'settings');
 }
@@ -539,6 +849,7 @@ $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(
 $('#fab').onclick = () => FORM[tab] && FORM[tab]();
 
 $('#view').addEventListener('click', async e => {
+  if (tab === 'food') return foodClick(e);
   const card = e.target.closest('[data-id]');
   const item = card && S[COLL[tab]]?.find(i => i.id === card.dataset.id);
   if (e.target.closest('[data-edit]') && item) return FORM[tab](item);
@@ -557,6 +868,8 @@ $('#view').addEventListener('click', async e => {
   if (mn) { let { y, m } = monthCursor; m += +mn.dataset.month; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } monthCursor = { y, m }; render(); return; }
 
   // settings
+  const tp = e.target.closest('[data-theme-pick]');
+  if (tp) { S.theme = tp.dataset.themePick; persist(); render(); toast(t('themeChanged', THEMES.find(x => x[0] === S.theme)[4][S.lang])); return; }
   if (e.target.closest('#langPick')) {
     return dropdown(e.target.closest('#langPick'), LANGS.map(([v, l]) => ({ value: v, label: l })), S.lang, v => { S.lang = v; persist(); render(); toast(t('langChanged')); });
   }
@@ -584,6 +897,7 @@ $('#view').addEventListener('click', async e => {
   if (e.target.closest('#importBtn')) return $('#importFile').click();
   if (e.target.closest('#checkUpd')) return checkUpdate(true);
 });
+$('#view').addEventListener('input', e => { if (e.target.id === 'pSearch') { pQuery = e.target.value; filterPrices(); } });
 $('#view').addEventListener('change', async e => {
   if (e.target.id !== 'importFile') return;
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -592,7 +906,7 @@ $('#view').addEventListener('change', async e => {
     if (j.app !== 'kundalik' || !j.data || !Array.isArray(j.data.tasks)) throw 0;
     const yes = await confirmBox({ title: t('importTitle'), msg: t('importAsk'), ok: t('continueBtn'), okClass: '' });
     if (!yes) return;
-    S = j.data; persist(); render(); toast(t('importOk'));
+    S = j.data; normalize(); persist(); render(); toast(t('importOk'));
   } catch { toast(t('importBad')); }
 });
 window.addEventListener('resize', closePopups);
