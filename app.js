@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -146,6 +146,35 @@ const T = {
   pricesCount:  {ru:'Цен: %n', uzc:'Нархлар: %n', uzl:'Narxlar: %n', en:'Prices: %n'},
   cheapestN:    {ru:'Дешевле всех: %n', uzc:'Энг арзони: %n', uzl:'Eng arzoni: %n', en:'Cheapest for: %n'},
   theme:        {ru:'Тема оформления', uzc:'Безак мавзуси', uzl:'Bezak mavzusi', en:'Theme'},
+  segTrend:     {ru:'Динамика', uzc:'Ўзгариш', uzl:"O'zgarish", en:'Trends'},
+  trendHint:    {ru:'Вписывайте цены при каждом походе в магазин — приложение запомнит историю и покажет, в какие месяцы и перед какими праздниками цены растут.', uzc:'Ҳар сафар дўконга борганда нархларни ёзинг — илова тарихни эслаб қолади ва қайси ойларда ва қайси байрамлар олдидан нархлар ошишини кўрсатади.', uzl:"Har safar do'konga borganda narxlarni yozing — ilova tarixni eslab qoladi va qaysi oylarda va qaysi bayramlar oldidan narxlar oshishini ko'rsatadi.", en:'Enter prices every time you shop — the app keeps the history and shows in which months and before which holidays prices go up.'},
+  noHistory:    {ru:'Изменений цен пока нет. Когда цена в магазине поменяется, впишите новую — здесь появится статистика.', uzc:'Ҳозирча нарх ўзгармаган. Дўконда нарх ўзгарганда янгисини ёзинг — бу ерда статистика пайдо бўлади.', uzl:"Hozircha narx o'zgarmagan. Do'konda narx o'zgarganda yangisini yozing — bu yerda statistika paydo bo'ladi.", en:'No price changes yet. When a price changes, enter the new one and statistics will appear here.'},
+  priceHistory: {ru:'История цен', uzc:'Нархлар тарихи', uzl:'Narxlar tarixi', en:'Price history'},
+  chartBtn:     {ru:'График цен', uzc:'Нарх графиги', uzl:'Narx grafigi', en:'Price chart'},
+  addPrice:     {ru:'Записать цену', uzc:'Нархни ёзиш', uzl:'Narxni yozish', en:'Record a price'},
+  fStore:       {ru:'Магазин', uzc:'Дўкон', uzl:"Do'kon", en:'Store'},
+  fProduct:     {ru:'Продукт', uzc:'Маҳсулот', uzl:'Mahsulot', en:'Product'},
+  fPriceNow:    {ru:'Цена', uzc:'Нарх', uzl:'Narx', en:'Price'},
+  tPriceAdded:  {ru:'Цена «%s» записана: %s', uzc:'«%s» нархи ёзилди: %s', uzl:'«%s» narxi yozildi: %s', en:'Price of “%s” recorded: %s'},
+  tooFew:       {ru:'Цена пока не менялась. Когда она изменится, впишите новую — на графике будет видно, когда был рост или спад.', uzc:'Нарх ҳали ўзгармаган. Ўзгарганда янгисини ёзинг — графикда ўсиш ёки тушиш қачон бўлгани кўринади.', uzl:"Narx hali o'zgarmagan. O'zgarganda yangisini yozing — grafikda o'sish yoki tushish qachon bo'lgani ko'rinadi.", en:'The price has not changed yet. When it does, enter the new one — the chart will show when it rose or fell.'},
+  monthsTitle:  {ru:'Цены по месяцам', uzc:'Ойлар бўйича нархлар', uzl:"Oylar bo'yicha narxlar", en:'Prices by month'},
+  monthsHint:   {ru:'Среднее изменение цены в каждом месяце по всем продуктам и магазинам. Красный — дорожает, зелёный — дешевеет.', uzc:'Ҳар ойда барча маҳсулот ва дўконлар бўйича ўртача нарх ўзгариши. Қизил — қимматлашади, яшил — арзонлашади.', uzl:"Har oyda barcha mahsulot va do'konlar bo'yicha o'rtacha narx o'zgarishi. Qizil — qimmatlashadi, yashil — arzonlashadi.", en:'Average price change in each month across all products and stores. Red — rising, green — falling.'},
+  riseMonths:   {ru:'Чаще дорожает', uzc:'Кўпроқ қимматлайди', uzl:"Ko'proq qimmatlaydi", en:'Prices rise most in'},
+  holidaysTitle:{ru:'Цены и праздники', uzc:'Нархлар ва байрамлар', uzl:'Narxlar va bayramlar', en:'Prices and holidays'},
+  holidaysHint: {ru:'Изменения цен за 2 недели до праздника и 3 дня после него.', uzc:'Байрамдан 2 ҳафта олдин ва 3 кун кейинги нарх ўзгаришлари.', uzl:"Bayramdan 2 hafta oldin va 3 kun keyingi narx o'zgarishlari.", en:'Price changes from 2 weeks before a holiday to 3 days after it.'},
+  noHolidayData:{ru:'Около праздников изменений цен пока не было.', uzc:'Байрамлар атрофида ҳали нарх ўзгармаган.', uzl:"Bayramlar atrofida hali narx o'zgarmagan.", en:'No price changes around holidays yet.'},
+  changesN:     {ru:'Изменений: %n', uzc:'Ўзгаришлар: %n', uzl:"O'zgarishlar: %n", en:'Changes: %n'},
+  productsTrend:{ru:'Какие продукты дорожают', uzc:'Қайси маҳсулотлар қимматлашмоқда', uzl:'Qaysi mahsulotlar qimmatlashmoqda', en:'Which products get pricier'},
+  recentTitle:  {ru:'Последние изменения цен', uzc:'Охирги нарх ўзгаришлари', uzl:"Oxirgi narx o'zgarishlari", en:'Latest price changes'},
+  hNY:          {ru:'Новый год', uzc:'Янги йил', uzl:'Yangi yil', en:'New Year'},
+  hMar8:        {ru:'8 Марта', uzc:'8 Март', uzl:'8 Mart', en:"Women's Day"},
+  hNavruz:      {ru:'Навруз', uzc:'Наврўз', uzl:"Navro'z", en:'Navruz'},
+  hMemory:      {ru:'День памяти', uzc:'Хотира куни', uzl:'Xotira kuni', en:'Remembrance Day'},
+  hIndep:       {ru:'День независимости', uzc:'Мустақиллик куни', uzl:'Mustaqillik kuni', en:'Independence Day'},
+  hTeacher:     {ru:'День учителя', uzc:'Ўқитувчилар куни', uzl:"O'qituvchilar kuni", en:"Teachers' Day"},
+  hConst:       {ru:'День Конституции', uzc:'Конституция куни', uzl:'Konstitutsiya kuni', en:'Constitution Day'},
+  hRamazan:     {ru:'Рамазан хайит', uzc:'Рамазон ҳайити', uzl:'Ramazon hayiti', en:'Eid al-Fitr'},
+  hQurbon:      {ru:'Курбан хайит', uzc:'Қурбон ҳайити', uzl:'Qurbon hayiti', en:'Eid al-Adha'},
   themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
 };
 const THEMES = [
@@ -232,13 +261,17 @@ function freshState() {
   };
 }
 function seedProducts() {
-  return PRESET_PRODUCTS.map(([key, unit, names]) => ({ id: 'p_' + key, names, unit, prices: {}, pdates: {}, inList: false, qty: 1, got: false }));
+  return PRESET_PRODUCTS.map(([key, unit, names]) => ({ id: 'p_' + key, names, unit, prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false }));
 }
 function normalize() {
   S.theme = THEMES.some(x => x[0] === S.theme) ? S.theme : 'warm';
   if (!Array.isArray(S.stores)) S.stores = [];
   if (!Array.isArray(S.products)) S.products = seedProducts();
-  S.products.forEach(p => { p.prices = p.prices || {}; p.pdates = p.pdates || {}; p.qty = +p.qty > 0 ? +p.qty : 1; });
+  S.products.forEach(p => {
+    p.prices = p.prices || {}; p.pdates = p.pdates || {}; p.qty = +p.qty > 0 ? +p.qty : 1; p.hist = p.hist || {};
+    // перенос: текущие цены из версии 1.1 становятся первой записью истории
+    Object.keys(p.prices).forEach(sid => { if (!p.hist[sid] && +p.prices[sid] > 0) p.hist[sid] = [{ d: p.pdates[sid] || todayIso(), v: +p.prices[sid] }]; });
+  });
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch { S = freshState(); }
@@ -614,12 +647,12 @@ function productForm(p) {
     title: p ? t('editProduct') : t('newProduct'),
     fields,
     onSave: v => {
-      const item = p || { id: uid(), names: null, prices: {}, pdates: {}, inList: foodSeg === 'list', qty: 1, got: false };
+      const item = p || { id: uid(), names: null, prices: {}, pdates: {}, hist: {}, inList: foodSeg === 'list', qty: 1, got: false };
       if (!p || v.name !== prodName(p)) item.name = v.name;
       item.unit = v.unit;
       S.stores.forEach(s => {
         const nv = +v['pr_' + s.id] || 0;
-        if (nv > 0) { if (nv !== +item.prices[s.id]) item.pdates[s.id] = todayIso(); item.prices[s.id] = nv; }
+        if (nv > 0) { if (nv !== +item.prices[s.id]) addPrice(item, s.id, nv, todayIso()); }
         else { delete item.prices[s.id]; delete item.pdates[s.id]; }
       });
       if (!p) S.products.push(item);
@@ -640,7 +673,7 @@ function storeForm(s) {
       const n = S.products.filter(p => +p.prices[s.id] > 0).length;
       const yes = await confirmBox({ title: t('confirmTitle'), msg: t('storeDelAsk', s.name, n), ok: t('del') });
       if (!yes) return;
-      S.products.forEach(p => { delete p.prices[s.id]; delete p.pdates[s.id]; });
+      S.products.forEach(p => { delete p.prices[s.id]; delete p.pdates[s.id]; delete p.hist[s.id]; });
       S.stores = S.stores.filter(x => x.id !== s.id); persist(); render(); toast(t('tDeleted', s.name));
     }),
   });
@@ -668,7 +701,7 @@ function addToListSheet() {
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.new !== undefined) {
-        const p = { id: uid(), name: q.trim().replace(/^./, c => c.toUpperCase()), names: null, unit: 'pcs', prices: {}, pdates: {}, inList: false, qty: 1, got: false };
+        const p = { id: uid(), name: q.trim().replace(/^./, c => c.toUpperCase()), names: null, unit: 'pcs', prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false };
         S.products.push(p); setInList(p, true); q = ''; inp.value = '';
       } else {
         const p = S.products.find(x => x.id === b.dataset.p); setInList(p, !p.inList);
@@ -690,9 +723,9 @@ async function finishShopping() {
 }
 
 function renderFood() {
-  const seg = [['list', 'segList'], ['prices', 'segPrices'], ['stores', 'segStores']]
+  const seg = [['list', 'segList'], ['prices', 'segPrices'], ['trend', 'segTrend'], ['stores', 'segStores']]
     .map(([v, k]) => `<button data-seg="${v}" class="${foodSeg === v ? 'on' : ''}">${t(k)}</button>`).join('');
-  return `<h2>${t('foodTitle')}</h2><div class="seg">${seg}</div>` + ({ list: renderFoodList, prices: renderFoodPrices, stores: renderFoodStores }[foodSeg] || renderFoodList)();
+  return `<h2>${t('foodTitle')}</h2><div class="seg">${seg}</div>` + ({ list: renderFoodList, prices: renderFoodPrices, trend: renderFoodTrend, stores: renderFoodStores }[foodSeg] || renderFoodList)();
 }
 function renderFoodList() {
   const list = S.products.filter(p => p.inList);
@@ -746,7 +779,9 @@ function renderFoodPrices() {
       ${pl.length ? `<div class="prices">${pl.map((r, i) => `<div class="price-row ${i === 0 && diff > 0 ? 'best' : ''}"><span>${esc(r.s.name)}</span>
         <span>${fmtMoney(r.v)}${p.pdates[r.s.id] ? `<small>${fmtDate(p.pdates[r.s.id])}</small>` : ''}</span></div>`).join('')}</div>` : `<div class="meta"><span class="chip">${t('noPrice')}</span></div>`}
       ${diff > 0 ? `<div class="meta"><span class="chip low">${t('cheapestAt', esc(pl[0].s.name))}</span><span>${t('priceDiff', fmtMoney(diff))} (${Math.round(diff / pl[pl.length - 1].v * 100)}%)</span></div>` : ''}
-      <div class="goal-actions"><button class="btn ghost small ${p.inList ? 'on' : ''}" data-tolist>${p.inList ? '✓ ' + t('inList') : '+ ' + t('toList')}</button></div>
+      ${(() => { const c = priceChanges(p)[0]; return c ? `<div class="meta">${trendChip(c.pct)}<span>${esc(c.s.name)} · ${fmtDate(c.d)}</span></div>` : ''; })()}
+      <div class="goal-actions"><button class="btn ghost small ${p.inList ? 'on' : ''}" data-tolist>${p.inList ? '✓ ' + t('inList') : '+ ' + t('toList')}</button>
+        ${pl.length ? `<button class="btn ghost small" data-hist>📈 ${t('chartBtn')}</button>` : ''}</div>
       </div><button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
   };
   return `<input class="input search" id="pSearch" placeholder="${t('search')}" value="${esc(pQuery)}" autocomplete="off">` +
@@ -773,6 +808,8 @@ function foodClick(e) {
   if (sg) { foodSeg = sg.dataset.seg; localStorage.setItem(KEY + '.food', foodSeg); render(); return; }
   if (e.target.closest('[data-gostores]')) { foodSeg = 'stores'; localStorage.setItem(KEY + '.food', foodSeg); render(); return storeForm(); }
   if (e.target.closest('#finishShop')) return finishShopping();
+  const hp = e.target.closest('[data-hp]');
+  if (hp) return historySheet(S.products.find(x => x.id === hp.dataset.hp));
   const pc = e.target.closest('[data-pid]'), p = pc && S.products.find(x => x.id === pc.dataset.pid);
   if (p) {
     if (e.target.closest('[data-got]')) { p.got = !p.got; persist(); render(); return; }
@@ -782,12 +819,194 @@ function foodClick(e) {
       if (nq < st) setInList(p, false); else p.qty = nq;
       persist(); render(); return;
     }
+    if (e.target.closest('[data-hist]')) return historySheet(p);
     if (e.target.closest('[data-tolist]')) { setInList(p, !p.inList); if (p.inList) p.qty = 1; persist(); render(); filterPrices(); return; }
     if (e.target.closest('[data-pedit]') || (foodSeg === 'prices' && !e.target.closest('button'))) return productForm(p);
     return;
   }
   const sc = e.target.closest('[data-sid]');
   if (sc) storeForm(storeById(sc.dataset.sid));
+}
+
+/* ================= PRICE HISTORY & TRENDS ================= */
+const HOLIDAY_FIXED = [['01-01', 'hNY'], ['03-08', 'hMar8'], ['03-21', 'hNavruz'], ['05-09', 'hMemory'], ['09-01', 'hIndep'], ['10-01', 'hTeacher'], ['12-08', 'hConst']];
+// Даты хайитов по лунному календарю (примерные)
+const HOLIDAY_MOVING = {
+  hRamazan: ['2024-04-10', '2025-03-30', '2026-03-20', '2027-03-10', '2028-02-27', '2029-02-14', '2030-02-04'],
+  hQurbon:  ['2024-06-16', '2025-06-06', '2026-05-27', '2027-05-16', '2028-05-05', '2029-04-24', '2030-04-13'],
+};
+function holidaysBetween(from, to) {
+  const out = [];
+  for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) HOLIDAY_FIXED.forEach(([md, k]) => out.push({ d: `${y}-${md}`, k }));
+  Object.entries(HOLIDAY_MOVING).forEach(([k, ds]) => ds.forEach(d => out.push({ d, k })));
+  return out.filter(h => h.d >= from && h.d <= to).sort((a, b) => a.d.localeCompare(b.d));
+}
+const dayNum = d => Math.round(new Date(d + 'T00:00').getTime() / 864e5);
+const addDays = (d, n) => iso(new Date(new Date(d + 'T00:00').getTime() + n * 864e5));
+const storeColor = sid => COLORS[Math.max(0, S.stores.findIndex(s => s.id === sid)) % COLORS.length];
+const pctStr = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 10) / 10).toString().replace('.', S.lang === 'en' ? '.' : ',') + '%';
+const trendChip = x => `<span class="chip ${x > 0 ? 'high' : 'low'}">${x > 0 ? '↑' : '↓'} ${pctStr(x)}</span>`;
+
+// Записать цену в историю (одна запись на магазин в день) и обновить текущую цену
+function addPrice(p, sid, v, d) {
+  const h = (p.hist[sid] = p.hist[sid] || []);
+  const ex = h.find(r => r.d === d);
+  if (ex) ex.v = v; else h.push({ d, v });
+  h.sort((a, b) => a.d.localeCompare(b.d));
+  syncPrice(p, sid);
+}
+function syncPrice(p, sid) {
+  const h = p.hist[sid] || [];
+  if (!h.length) { delete p.hist[sid]; delete p.prices[sid]; delete p.pdates[sid]; return; }
+  const last = h[h.length - 1]; p.prices[sid] = last.v; p.pdates[sid] = last.d;
+}
+// Все изменения цен: каждая пара соседних записей одного магазина
+function priceChanges(onlyP) {
+  const out = [];
+  (onlyP ? [onlyP] : S.products).forEach(p => Object.entries(p.hist).forEach(([sid, h]) => {
+    const s = storeById(sid); if (!s) return;
+    for (let i = 1; i < h.length; i++) if (h[i].v !== h[i - 1].v)
+      out.push({ p, s, d: h[i].d, from: h[i - 1].v, to: h[i].v, pct: (h[i].v - h[i - 1].v) / h[i - 1].v * 100 });
+  }));
+  return out.sort((a, b) => b.d.localeCompare(a.d));
+}
+const monShort = (y, m) => MONTHS[S.lang][m].slice(0, 3) + ' ' + String(y).slice(2);
+
+function priceChartSvg(p) {
+  const series = S.stores.filter(s => (p.hist[s.id] || []).length).map(s => ({ s, h: p.hist[s.id] }));
+  if (!series.length) return '';
+  const all = series.flatMap(x => x.h);
+  let d0 = all.reduce((m, r) => r.d < m ? r.d : m, all[0].d), d1 = all.reduce((m, r) => r.d > m ? r.d : m, all[0].d);
+  if (dayNum(d1) - dayNum(d0) < 30) { d0 = addDays(d0, -15); d1 = addDays(d1, 15); }
+  let v0 = Math.min(...all.map(r => r.v)), v1 = Math.max(...all.map(r => r.v));
+  const padV = (v1 - v0) * 0.15 || v1 * 0.1; v0 = Math.max(0, v0 - padV); v1 += padV;
+  const W = 340, H = 200, L = 46, R = 10, T = 22, B = 26;
+  const x = d => L + (dayNum(d) - dayNum(d0)) / (dayNum(d1) - dayNum(d0)) * (W - L - R);
+  const y = v => T + (1 - (v - v0) / (v1 - v0)) * (H - T - B);
+  const short = v => v >= 1e6 ? Math.round(v / 1e5) / 10 + 'M' : v >= 1e3 ? Math.round(v / 100) / 10 + 'k' : Math.round(v);
+  let g = '';
+  for (let i = 0; i <= 3; i++) { const v = v0 + (v1 - v0) * i / 3, yy = y(v);
+    g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="gl"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" class="ax">${short(v)}</text>`; }
+  // подписи месяцев
+  const months = []; let c = new Date(d0 + 'T00:00'); c = new Date(c.getFullYear(), c.getMonth() + 1, 1);
+  while (iso(c) <= d1) { months.push(iso(c)); c = new Date(c.getFullYear(), c.getMonth() + 1, 1); }
+  const stepM = Math.ceil(months.length / 5) || 1;
+  months.forEach((d, i) => { if (i % stepM) return; const [yy, mm] = d.split('-');
+    g += `<line x1="${x(d)}" x2="${x(d)}" y1="${H - B}" y2="${H - B + 4}" class="gl"/><text x="${x(d)}" y="${H - 8}" text-anchor="middle" class="ax">${monShort(+yy, +mm - 1)}</text>`; });
+  // праздники
+  const hol = holidaysBetween(d0, d1);
+  hol.forEach((h, i) => {
+    g += `<line x1="${x(h.d)}" x2="${x(h.d)}" y1="${T - 2}" y2="${H - B}" class="hl"/><circle cx="${x(h.d)}" cy="${T - 9}" r="7" class="hc"/><text x="${x(h.d)}" y="${T - 5.5}" text-anchor="middle" class="hn">${i + 1}</text>`;
+  });
+  series.forEach(({ s, h }) => {
+    const col = storeColor(s.id);
+    // ступеньки: цена держится до следующей записи
+    let path = '';
+    h.forEach((r, i) => { path += (i ? `H${x(r.d)}V${y(r.v)}` : `M${x(r.d)} ${y(r.v)}`); });
+    if (h.length) path += `H${Math.max(x(h[h.length - 1].d), x(todayIso() < d1 ? todayIso() : d1))}`;
+    g += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    h.forEach(r => { g += `<circle cx="${x(r.d)}" cy="${y(r.v)}" r="3.5" fill="${col}"><title>${esc(s.name)}: ${fmtMoney(r.v)} · ${fmtDate(r.d)}</title></circle>`; });
+  });
+  const legend = series.map(({ s }) => `<span><span class="dot" style="background:${storeColor(s.id)}"></span>${esc(s.name)}</span>`).join('');
+  const holLeg = hol.length ? `<div class="hol-legend">${hol.map((h, i) => `<span><b>${i + 1}</b>${esc(t(h.k))} · ${fmtDate(h.d).slice(0, 5)}</span>`).join('')}</div>` : '';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg><div class="legend">${legend}</div>${holLeg}`;
+}
+
+function historySheet(p) {
+  const ch = priceChanges(p);
+  const rows = [];
+  S.stores.forEach(s => (p.hist[s.id] || []).forEach((r, i, h) => rows.push({ s, r, prev: h[i - 1] })));
+  rows.sort((a, b) => b.r.d.localeCompare(a.r.d));
+  sheet(`<h4>${t('priceHistory')}: ${esc(prodName(p))} <span class="unit">/ ${unitName(p.unit)}</span></h4>
+    ${rows.length ? priceChartSvg(p) : `<div class="hint">${t('noStoresHint')}</div>`}
+    ${rows.length && !ch.length ? `<div class="hint" style="margin-top:10px">${t('tooFew')}</div>` : ''}
+    ${S.stores.length ? `<button class="btn ghost small" style="margin:12px 0 4px" data-a="addp">+ ${t('addPrice')}</button>` : ''}
+    ${rows.length ? `<h3>${t('records')} · ${rows.length}</h3><div class="hrows">${rows.map(({ s, r, prev }) => `<div class="hrow" data-s="${s.id}" data-d="${r.d}">
+      <span class="hd">${fmtDate(r.d)}</span><span class="hs"><span class="dot" style="background:${storeColor(s.id)}"></span>${esc(s.name)}</span>
+      <b>${fmtMoney(r.v)}</b>${prev && prev.v !== r.v ? trendChip((r.v - prev.v) / prev.v * 100) : '<span></span>'}
+      <button class="icon-btn" data-delh>${ICON.del}</button></div>`).join('')}</div>` : ''}
+    <div class="actions"><button class="btn" data-a="close">${t('done')}</button></div>`, (el, close) => {
+    el.querySelector('[data-a=close]').onclick = close;
+    const ad = el.querySelector('[data-a=addp]'); if (ad) ad.onclick = () => { close(); addPriceForm(p); };
+    el.querySelector('.hrows')?.addEventListener('click', async e => {
+      const b = e.target.closest('[data-delh]'); if (!b) return;
+      const row = b.closest('.hrow'), sid = row.dataset.s, d = row.dataset.d;
+      close();
+      const yes = await confirmBox({ title: t('confirmTitle'), msg: t('confirmDel', `${storeById(sid).name} · ${fmtDate(d)}`), ok: t('del') });
+      if (yes) { p.hist[sid] = p.hist[sid].filter(r => r.d !== d); syncPrice(p, sid); persist(); render(); }
+      historySheet(p);
+    });
+  });
+}
+function addPriceForm(p) {
+  const fields = [];
+  if (!p) fields.push({ key: 'pid', type: 'select', label: t('fProduct'), value: '', required: true, options: [...S.products].sort(byName).map(x => ({ value: x.id, label: prodName(x) })) });
+  fields.push(
+    { key: 'sid', type: 'select', label: t('fStore'), value: S.stores[0]?.id, required: true, options: S.stores.map(s => ({ value: s.id, label: s.name, color: storeColor(s.id) })) },
+    { key: 'v', type: 'amount', label: t('fPriceNow'), required: true },
+    { key: 'd', type: 'date', label: t('fDate'), value: todayIso() },
+  );
+  openForm({
+    title: t('addPrice') + (p ? ': ' + prodName(p) : ''),
+    fields,
+    onSave: v => {
+      const prod = p || S.products.find(x => x.id === v.pid); if (!prod) return;
+      addPrice(prod, v.sid, +v.v, v.d || todayIso());
+      persist(); render(); toast(t('tPriceAdded', prodName(prod), fmtMoney(v.v)));
+      if (p) historySheet(prod);
+    },
+  });
+}
+
+function renderFoodTrend() {
+  const ch = priceChanges();
+  const intro = `<div class="hint" style="margin-bottom:10px">${t('trendHint')}</div>`;
+  if (!ch.length) return intro + empty('📈', 'noHistory');
+  // по месяцам (все годы вместе)
+  const ms = Array.from({ length: 12 }, () => ({ n: 0, up: 0, down: 0, sum: 0 }));
+  ch.forEach(c => { const m = +c.d.slice(5, 7) - 1, r = ms[m]; r.n++; r.sum += c.pct; c.pct > 0 ? r.up++ : r.down++; });
+  const maxAbs = Math.max(1, ...ms.map(r => r.n ? Math.abs(r.sum / r.n) : 0));
+  const W = 340, H = 170, mid = 80, bw = 22;
+  let bars = `<line x1="4" x2="${W - 4}" y1="${mid}" y2="${mid}" class="gl"/>`;
+  ms.forEach((r, i) => {
+    const cx = 14 + i * 27.6, avg = r.n ? r.sum / r.n : 0, h = Math.abs(avg) / maxAbs * 62;
+    if (r.n) bars += `<rect x="${cx - bw / 2}" y="${avg > 0 ? mid - h : mid}" width="${bw}" height="${Math.max(h, 2)}" rx="4" fill="var(--${avg > 0 ? 'red' : 'green'})"><title>${MONTHS[S.lang][i]}: ${pctStr(avg)}</title></rect>
+      <text x="${cx}" y="${avg > 0 ? mid - h - 4 : mid + h + 11}" text-anchor="middle" class="ax">${pctStr(avg).replace('%', '')}</text>`;
+    bars += `<text x="${cx}" y="${H - 6}" text-anchor="middle" class="ax">${MONTHS[S.lang][i].slice(0, 3)}</text>`;
+  });
+  const top = ms.map((r, i) => ({ i, avg: r.n ? r.sum / r.n : 0, r })).filter(x => x.r.n);
+  const worst = [...top].sort((a, b) => b.avg - a.avg).filter(x => x.avg > 0).slice(0, 3);
+  // праздники: 14 дней до и 3 дня после
+  const first = ch[ch.length - 1].d, last = ch[0].d;
+  const hs = {};
+  holidaysBetween(addDays(first, -3), addDays(last, 14)).forEach(h => {
+    const a = addDays(h.d, -14), b = addDays(h.d, 3);
+    ch.filter(c => c.d >= a && c.d <= b).forEach(c => { const r = (hs[h.k] = hs[h.k] || { n: 0, up: 0, sum: 0 }); r.n++; r.sum += c.pct; if (c.pct > 0) r.up++; });
+  });
+  const hRows = Object.entries(hs).map(([k, r]) => ({ k, ...r, avg: r.sum / r.n })).sort((a, b) => b.avg - a.avg);
+  // какие продукты дорожают чаще
+  const byP = {};
+  ch.forEach(c => { const r = (byP[c.p.id] = byP[c.p.id] || { p: c.p, up: 0, down: 0 }); c.pct > 0 ? r.up++ : r.down++; });
+  // итоговое изменение: от первой записанной цены до последней, в среднем по магазинам
+  Object.values(byP).forEach(r => {
+    const ds = Object.values(r.p.hist).filter(h => h.length > 1).map(h => (h[h.length - 1].v - h[0].v) / h[0].v * 100);
+    r.sum = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : 0;
+  });
+  const pRows = Object.values(byP).sort((a, b) => b.sum - a.sum).slice(0, 8);
+  return intro + `
+    <h3>${t('monthsTitle')}</h3>
+    <div class="card"><div class="meta" style="color:var(--muted);font-size:13px">${t('monthsHint')}</div>
+      <svg class="chart" viewBox="0 0 ${W} ${H}">${bars}</svg>
+      ${worst.length ? `<div class="meta" style="margin-top:6px">${t('riseMonths')}: ${worst.map(x => `<span class="chip high">${MONTHS[S.lang][x.i]} ${pctStr(x.avg)}</span>`).join('')}</div>` : ''}</div>
+    <h3>${t('holidaysTitle')}</h3>
+    <div class="card"><div class="meta" style="color:var(--muted);font-size:13px">${t('holidaysHint')}</div>
+      ${hRows.length ? hRows.map(r => `<div class="cat-row"><span>${esc(t(r.k))} <span class="chip">${t('changesN', r.n)}</span></span><span>${trendChip(r.avg)}</span></div>`).join('') : `<div class="meta" style="margin-top:8px">${t('noHolidayData')}</div>`}</div>
+    <h3>${t('productsTrend')}</h3>
+    <div class="card">${pRows.map(r => `<div class="cat-row" data-hp="${r.p.id}" style="cursor:pointer"><span>${esc(prodName(r.p))}
+      <span class="chip high">↑ ${r.up}</span><span class="chip low">↓ ${r.down}</span></span><span>${r.sum ? trendChip(r.sum) : ''}</span></div>`).join('')}</div>
+    <h3>${t('recentTitle')}</h3>
+    ${ch.slice(0, 15).map(c => `<div class="card item" data-hp="${c.p.id}" style="cursor:pointer"><div class="body"><div class="name">${esc(prodName(c.p))}</div>
+      <div class="meta"><span>${fmtDate(c.d)} · ${esc(c.s.name)}</span><span>${fmtMoney(c.from)} → <b style="color:var(--ink)">${fmtMoney(c.to)}</b></span>${trendChip(c.pct)}</div></div></div>`).join('')}`;
 }
 
 /* ================= SETTINGS ================= */
@@ -821,7 +1040,7 @@ async function delItem(coll, item, label) {
 const RENDER = { goals: renderGoals, tasks: renderTasks, buy: renderBuy, food: renderFood, money: renderMoney, settings: renderSettings };
 const COLL = { goals: 'goals', tasks: 'tasks', buy: 'buys', money: 'expenses' };
 const FORM = { goals: goalForm, tasks: taskForm, buy: buyForm, money: expenseForm,
-  food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'stores' ? storeForm() : addToListSheet() };
+  food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'trend' ? (S.stores.length ? addPriceForm() : storeForm()) : foodSeg === 'stores' ? storeForm() : addToListSheet() };
 
 function applyTheme() {
   const th = THEMES.find(x => x[0] === S.theme) || THEMES[0];
