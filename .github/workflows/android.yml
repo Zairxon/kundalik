@@ -28,7 +28,8 @@ jobs:
           sudo apt-get install -y -qq librsvg2-bin >/dev/null
           mkdir -p apk/assets
           rsvg-convert -w 1024 -h 1024 icon.svg -o apk/assets/icon-only.png
-          rsvg-convert -w 1024 -h 1024 icon.svg -o apk/assets/icon-foreground.png
+          rsvg-convert -w 1024 -h 1024 apk/icon-fg.svg -o apk/assets/icon-foreground.png
+          rsvg-convert -w 1024 -h 1024 apk/icon-bg.svg -o apk/assets/icon-background.png
 
       - name: Папка www и проект Android
         working-directory: apk
@@ -36,7 +37,7 @@ jobs:
           node prepare-www.cjs
           npx cap add android
           node setup.cjs
-          npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#c2643b' --iconBackgroundColorDark '#c2643b' --splashBackgroundColor '#f6f2ea' --splashBackgroundColorDark '#f6f2ea'
+          npx capacitor-assets generate --android --assetPath assets --splashBackgroundColor '#f6f2ea' --splashBackgroundColorDark '#f6f2ea'
           npx cap sync android
 
       - uses: actions/setup-java@v4
