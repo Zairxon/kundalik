@@ -26,6 +26,7 @@ jobs:
       - name: Иконки из icon.svg
         run: |
           sudo apt-get install -y -qq librsvg2-bin >/dev/null
+          mkdir -p apk/assets
           rsvg-convert -w 1024 -h 1024 icon.svg -o apk/assets/icon-only.png
           rsvg-convert -w 1024 -h 1024 icon.svg -o apk/assets/icon-foreground.png
 
