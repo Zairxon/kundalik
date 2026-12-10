@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -122,7 +122,9 @@ const T = {
   finishAsk:    {ru:'Купленные продукты (%n) убраны из списка. Записать эту покупку в расходы?', uzc:'Сотиб олинган маҳсулотлар (%n) рўйхатдан олинди. Бу харид харажатларга ёзилсинми?', uzl:"Sotib olingan mahsulotlar (%n) ro'yxatdan olindi. Bu xarid xarajatlarga yozilsinmi?", en:'Bought items (%n) were removed from the list. Record this shopping as an expense?'},
   listCheap:    {ru:'Если брать каждый продукт там, где дешевле', uzc:'Ҳар бир маҳсулотни арзон жойдан олсангиз', uzl:'Har bir mahsulotni arzon joydan olsangiz', en:'Buying each item where it is cheapest'},
   allInStore:   {ru:'Всё в одном магазине', uzc:'Ҳаммаси битта дўконда', uzl:"Hammasi bitta do'konda", en:'Everything in one store'},
-  missingN:     {ru:'Нет цены: %n', uzc:'Нархи йўқ: %n', uzl:"Narxi yo'q: %n", en:'No price: %n'},
+  missingN:     {ru:'Нет %n из %n', uzc:'Йўқ: %n та (%n тадан)', uzl:"Yo'q: %n ta (%n tadan)", en:'Missing %n of %n'},
+  whereTitle:   {ru:'Где что покупать', uzc:'Нимани қаердан олиш', uzl:'Nimani qayerdan olish', en:'Where to buy what'},
+  itemsN:       {ru:'Продуктов: %n', uzc:'Маҳсулот: %n', uzl:'Mahsulot: %n', en:'Items: %n'},
   bestStore:    {ru:'Выгоднее всего', uzc:'Энг фойдали', uzl:'Eng foydali', en:'Best deal'},
   saveUpTo:     {ru:'Экономия %s', uzc:'Тежаш %s', uzl:'Tejash %s', en:'Save %s'},
   newProduct:   {ru:'Новый продукт', uzc:'Янги маҳсулот', uzl:'Yangi mahsulot', en:'New product'},
@@ -909,11 +911,17 @@ function renderFoodList() {
     return { s, sum, miss };
   }).filter(r => r.sum > 0).sort((a, b) => a.miss - b.miss || a.sum - b.sum);
   const bestFull = per.find(r => r.miss === 0);
+  const priced = todo.length - nop.length;
+  // где что покупать: сумма по магазину, где продукт дешевле всего
+  const where = [...groups.entries()].map(([sid, arr]) => ({ s: storeById(sid), n: arr.length, sum: arr.reduce((a, p) => a + priceList(p)[0].v * p.qty, 0) }));
+  const whereHtml = where.length > 1 ? `<h3 style="margin:12px 0 4px">${t('whereTitle')}</h3>` + where.map(r => `<div class="cat-row"><span>${esc(r.s.name)}
+      <span class="chip">${t('itemsN', r.n)}</span></span><span>${fmtMoney(r.sum)}</span></div>`).join('') : '';
+  // сравнение «всё в одном магазине» — только если хотя бы в одном есть цены на весь список
+  const allHtml = bestFull && per.length > 1 ? `<h3 style="margin:12px 0 4px">${t('allInStore')}</h3>` + per.map(r => `<div class="cat-row"><span>${esc(r.s.name)}
+      ${r === bestFull ? `<span class="chip low">${t('bestStore')}</span>` : ''}${r.miss ? `<span class="chip">${t('missingN', r.miss, priced)}</span>` : ''}</span>
+      <span>${fmtMoney(r.sum)}</span></div>`).join('') : '';
   const summary = cheap > 0 ? `<div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('listCheap')}</div>
-    <div class="total">${fmtMoney(cheap)}</div>
-    ${per.length > 1 ? `<h3 style="margin:12px 0 4px">${t('allInStore')}</h3>` + per.map(r => `<div class="cat-row"><span>${esc(r.s.name)}
-      ${r === bestFull && per.length > 1 ? `<span class="chip low">${t('bestStore')}</span>` : ''}${r.miss ? `<span class="chip">${t('missingN', r.miss)}</span>` : ''}</span>
-      <span>${fmtMoney(r.sum)}</span></div>`).join('') : ''}</div>` : '';
+    <div class="total">${fmtMoney(cheap)}</div>${whereHtml}${allHtml}</div>` : '';
   const card = p => {
     const pl = priceList(p), b = pl[0], worst = pl[pl.length - 1];
     return `<div class="card item ${p.got ? 'done' : ''}" data-pid="${p.id}">
