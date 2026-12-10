@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.2.3';
+const APP_VERSION = '1.3.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -183,6 +183,17 @@ const T = {
   errQty:       {ru:'Введите количество больше нуля', uzc:'Нолдан катта миқдор киритинг', uzl:'Noldan katta miqdor kiriting', en:'Enter an amount above zero'},
   qtyHintKg:    {ru:'Можно вписать дробное число (0,35) или выбрать граммы', uzc:'Касрли сон (0,35) ёзиш ёки граммни танлаш мумкин', uzl:"Kasrli son (0,35) yozish yoki grammni tanlash mumkin", en:'Enter a decimal (0.35) or switch to grams'},
   tQty:         {ru:'«%s»: %s', uzc:'«%s»: %s', uzl:'«%s»: %s', en:'“%s”: %s'},
+  allCats:      {ru:'Все', uzc:'Ҳаммаси', uzl:'Hammasi', en:'All'},
+  newPCat:      {ru:'Новая категория', uzc:'Янги тоифа', uzl:'Yangi toifa', en:'New category'},
+  pcatsTitle:   {ru:'Категории продуктов', uzc:'Маҳсулот тоифалари', uzl:'Mahsulot toifalari', en:'Product categories'},
+  fIcon:        {ru:'Значок', uzc:'Белги', uzl:'Belgi', en:'Icon'},
+  pcatInUse:    {ru:'В категории «%s» есть продукты (%n). Они перейдут в «Прочее». Удалить категорию?', uzc:'«%s» тоифасида маҳсулотлар бор (%n). Улар «Бошқа»га ўтади. Тоифа ўчирилсинми?', uzl:"«%s» toifasida mahsulotlar bor (%n). Ular «Boshqa»ga o'tadi. Toifa o'chirilsinmi?", en:'Category “%s” has %n products. They will move to “Other”. Delete category?'},
+  addMoreTask:  {ru:'Ещё задача на этот день', uzc:'Шу кунга яна вазифа', uzl:'Shu kunga yana vazifa', en:'One more task for this day'},
+  taskPh:       {ru:'Что нужно сделать', uzc:'Нима қилиш керак', uzl:'Nima qilish kerak', en:'What to do'},
+  fTasks:       {ru:'Задачи', uzc:'Вазифалар', uzl:'Vazifalar', en:'Tasks'},
+  tSavedTasks:  {ru:'Записано задач: %n (%s)', uzc:'Ёзилган вазифалар: %n (%s)', uzl:'Yozilgan vazifalar: %n (%s)', en:'Tasks saved: %n (%s)'},
+  sTomorrow:    {ru:'Завтра', uzc:'Эртага', uzl:'Ertaga', en:'Tomorrow'},
+  noDateShort:  {ru:'без даты', uzc:'санасиз', uzl:'sanasiz', en:'no date'},
   themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
 };
 const THEMES = [
@@ -203,7 +214,29 @@ const UNITS = {
   g:    {ru:'г', uzc:'г', uzl:'g', en:'g'},
   ml:   {ru:'мл', uzc:'мл', uzl:'ml', en:'ml'},
 };
+const DEFAULT_PCATS = [
+  ['veg', '🥕', {ru:'Овощи', uzc:'Сабзавотлар', uzl:'Sabzavotlar', en:'Vegetables'}],
+  ['fruit', '🍎', {ru:'Фрукты', uzc:'Мевалар', uzl:'Mevalar', en:'Fruits'}],
+  ['meat', '🥩', {ru:'Мясо и птица', uzc:'Гўшт ва парранда', uzl:"Go'sht va parranda", en:'Meat & poultry'}],
+  ['dairy', '🥛', {ru:'Молочное и яйца', uzc:'Сут маҳсулотлари ва тухум', uzl:'Sut mahsulotlari va tuxum', en:'Dairy & eggs'}],
+  ['bakery', '🍞', {ru:'Хлеб и выпечка', uzc:'Нон ва пишириқлар', uzl:'Non va pishiriqlar', en:'Bread & bakery'}],
+  ['grain', '🌾', {ru:'Крупы и макароны', uzc:'Ёрма ва макарон', uzl:'Yorma va makaron', en:'Grains & pasta'}],
+  ['pantry', '🫙', {ru:'Бакалея (масло, сахар, мука)', uzc:'Бакалея (ёғ, шакар, ун)', uzl:"Bakaleya (yog', shakar, un)", en:'Pantry (oil, sugar, flour)'}],
+  ['spice', '🧂', {ru:'Пряности и приправы', uzc:'Зираворлар', uzl:'Ziravorlar', en:'Spices'}],
+  ['drink', '🧃', {ru:'Напитки', uzc:'Ичимликлар', uzl:'Ichimliklar', en:'Drinks'}],
+  ['sweet', '🍬', {ru:'Сладости', uzc:'Ширинликлар', uzl:'Shirinliklar', en:'Sweets'}],
+  ['house', '🧽', {ru:'Бытовое', uzc:'Рўзғор буюмлари', uzl:"Ro'zg'or buyumlari", en:'Household'}],
+  ['other', '📦', {ru:'Прочее', uzc:'Бошқа', uzl:'Boshqa', en:'Other'}],
+];
+const PCAT_ICONS = ['🏷️','🥕','🍎','🥩','🐟','🥛','🧀','🍞','🌾','🫙','🧂','🌶️','🥜','🍯','🧃','☕','🍬','🥫','❄️','🧽','🍼','🐾','💊','📦'];
+const PRESET_PC = { bread:'bakery', milk:'dairy', eggs:'dairy', beef:'meat', chicken:'meat', rice:'grain', flour:'pantry', sugar:'pantry', oil:'pantry', butter:'dairy',
+  potato:'veg', onion:'veg', carrot:'veg', tomato:'veg', cucumber:'veg', apple:'fruit', banana:'fruit', tea:'drink', salt:'spice', pasta:'grain', buckwheat:'grain',
+  cheese:'dairy', kefir:'dairy', cottage:'dairy', sourcream:'dairy', water:'drink', cumin:'spice', pepper:'spice', redpepper:'spice', coriander:'spice' };
 const PRESET_PRODUCTS = [
+  ['cumin','pack',{ru:'Зира', uzc:'Зира', uzl:'Zira', en:'Cumin'}],
+  ['pepper','pack',{ru:'Перец чёрный', uzc:'Қора мурч', uzl:'Qora murch', en:'Black pepper'}],
+  ['redpepper','pack',{ru:'Перец красный', uzc:'Қизил қалампир', uzl:'Qizil qalampir', en:'Red pepper'}],
+  ['coriander','pack',{ru:'Кориандр', uzc:'Кашнич уруғи', uzl:"Kashnich urug'i", en:'Coriander'}],
   ['bread','pcs',{ru:'Хлеб', uzc:'Нон', uzl:'Non', en:'Bread'}],
   ['milk','l',{ru:'Молоко', uzc:'Сут', uzl:'Sut', en:'Milk'}],
   ['eggs','ten',{ru:'Яйца', uzc:'Тухум', uzl:'Tuxum', en:'Eggs'}],
@@ -271,12 +304,18 @@ function freshState() {
   };
 }
 function seedProducts() {
-  return PRESET_PRODUCTS.map(([key, unit, names]) => ({ id: 'p_' + key, names, unit, prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false }));
+  return PRESET_PRODUCTS.map(([key, unit, names]) => ({ id: 'p_' + key, names, unit, pc: PRESET_PC[key] || 'other', prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false }));
 }
 function normalize() {
   S.theme = THEMES.some(x => x[0] === S.theme) ? S.theme : 'warm';
   if (!Array.isArray(S.stores)) S.stores = [];
-  if (!Array.isArray(S.products)) S.products = seedProducts();
+  if (!Array.isArray(S.pcats)) S.pcats = DEFAULT_PCATS.map(([id, emoji, names]) => ({ id, emoji, names }));
+  if (!Array.isArray(S.products)) { S.products = seedProducts(); S.seedV = 2; }
+  if ((S.seedV || 0) < 2) { // 1.3: новые готовые продукты (пряности)
+    seedProducts().filter(x => ['p_cumin', 'p_pepper', 'p_redpepper', 'p_coriander'].includes(x.id) && !S.products.some(y => y.id === x.id)).forEach(x => S.products.push(x));
+    S.seedV = 2;
+  }
+  S.products.forEach(p => { if (!S.pcats.some(c => c.id === p.pc)) p.pc = PRESET_PC[p.id.slice(2)] || 'other'; });
   S.products.forEach(p => {
     p.prices = p.prices || {}; p.pdates = p.pdates || {}; p.qty = +p.qty > 0 ? +p.qty : 1; p.hist = p.hist || {};
     // перенос: текущие цены из версии 1.1 становятся первой записью истории
@@ -394,7 +433,7 @@ function calendar(anchor, value, onPick) {
 /* ================= FORM ================= */
 // fields: {key, type: text|textarea|date|select|priority|amount|range, label, value, options, required}
 function openForm({ title, fields, onSave, onDelete, onCancel }) {
-  const vals = {}; fields.forEach(f => vals[f.key] = f.value ?? (f.type === 'priority' ? 'mid' : f.type === 'range' ? 0 : ''));
+  const vals = {}; fields.forEach(f => vals[f.key] = f.type === 'list' ? [...(f.value && f.value.length ? f.value : [''])] : f.value ?? (f.type === 'priority' ? 'mid' : f.type === 'range' ? 0 : ''));
   const prOpts = [['low', 'prLow'], ['mid', 'prMid'], ['high', 'prHigh']];
   const fieldHtml = f => {
     const lab = `<label>${esc(f.label)}</label>`;
@@ -405,6 +444,8 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
       case 'priority': return `${lab}<div class="chips-pick" data-k="${f.key}">${prOpts.map(([v, k]) => `<button type="button" data-v="${v}">${t(k)}</button>`).join('')}</div>`;
       case 'amount': return `${lab}<input class="input" inputmode="numeric" data-k="${f.key}" placeholder="0" value="${vals[f.key] ? fmtNum(vals[f.key]) : ''}">`;
       case 'action': return `<button type="button" class="btn ghost small" data-act="${f.key}">${esc(f.label)}</button>`;
+      case 'choice': return `${lab}<div class="chips-pick emoji-pick" data-k="${f.key}">${f.options.map(o => `<button type="button" data-v="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div>`;
+      case 'list': return `${lab}<div class="multi" data-k="${f.key}"></div><button type="button" class="btn ghost small" data-addrow="${f.key}">+ ${esc(f.addLabel)}</button>`;
       case 'hint': return `<div class="hint">${esc(f.label)}</div>`;
       case 'range': return `<label>${esc(f.label)}: <b data-rv>${vals[f.key]}%</b></label><input type="range" min="0" max="100" step="5" data-k="${f.key}" value="${vals[f.key]}">`;
       default: return `${lab}<input class="input" data-k="${f.key}" value="${esc(vals[f.key])}">`;
@@ -417,7 +458,7 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
       const node = el.querySelector(`[data-k="${f.key}"]`);
       if (f.type === 'date') node.innerHTML = vals[f.key] ? `<span>${fmtDate(vals[f.key])}</span>${ICON.cal}` : `<span class="ph">${t('choose')}</span>${ICON.cal}`;
       if (f.type === 'select') { const o = f.options.find(o => o.value === vals[f.key]); node.innerHTML = o ? `<span>${o.color ? `<span class="dot" style="background:${o.color}"></span>` : ''}${esc(o.label)}</span>${ICON.down}` : `<span class="ph">${t('choose')}</span>${ICON.down}`; }
-      if (f.type === 'priority') node.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === vals[f.key]));
+      if (f.type === 'priority' || f.type === 'choice') node.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === vals[f.key]));
     });
     refresh();
     el.addEventListener('click', e => {
@@ -431,6 +472,26 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
       }
       const chip = e.target.closest('.chips-pick button');
       if (chip) { vals[chip.parentElement.dataset.k] = chip.dataset.v; refresh(); }
+    });
+    // список однотипных строк (несколько задач сразу)
+    const drawList = (key, focusIdx) => {
+      const f = fields.find(f => f.key === key), box = el.querySelector(`.multi[data-k="${key}"]`);
+      box.innerHTML = vals[key].map((v, i) => `<div class="multi-row"><span class="multi-n">${i + 1}</span><input class="input" data-li="${i}" value="${esc(v)}" placeholder="${esc(f.placeholder || '')}" enterkeyhint="next">
+        ${vals[key].length > 1 ? `<button type="button" class="icon-btn" data-rmrow="${i}">${ICON.del}</button>` : ''}</div>`).join('');
+      if (focusIdx != null) box.querySelector(`[data-li="${focusIdx}"]`)?.focus();
+    };
+    fields.filter(f => f.type === 'list').forEach(f => {
+      drawList(f.key);
+      const box = el.querySelector(`.multi[data-k="${f.key}"]`);
+      box.addEventListener('input', e => { const i = e.target.dataset.li; if (i != null) vals[f.key][+i] = e.target.value; });
+      box.addEventListener('keydown', e => {
+        const i = e.target.dataset.li; if (i == null || e.key !== 'Enter') return;
+        e.preventDefault();
+        if (+i === vals[f.key].length - 1) { if (!e.target.value.trim()) return; vals[f.key].push(''); drawList(f.key, +i + 1); }
+        else box.querySelector(`[data-li="${+i + 1}"]`).focus();
+      });
+      box.addEventListener('click', e => { const b = e.target.closest('[data-rmrow]'); if (!b) return; vals[f.key].splice(+b.dataset.rmrow, 1); drawList(f.key); });
+      el.querySelector(`[data-addrow="${f.key}"]`).addEventListener('click', () => { vals[f.key].push(''); drawList(f.key, vals[f.key].length - 1); });
     });
     el.querySelectorAll('input[data-k],textarea[data-k]').forEach(inp => inp.addEventListener('input', () => {
       const f = fields.find(f => f.key === inp.dataset.k);
@@ -450,7 +511,8 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
         const box = el.querySelector(`[data-f="${f.key}"] .err`);
         let msg = '';
         if (f.required && f.type === 'amount' && !(vals[f.key] > 0)) msg = t('errAmount');
-        else if (f.required && !String(vals[f.key]).trim()) msg = f.type === 'select' ? t('choose') : t('errName');
+        else if (f.required && f.type === 'list' && !vals[f.key].some(x => x.trim())) msg = t('errName');
+        else if (f.required && f.type !== 'list' && !String(vals[f.key]).trim()) msg = f.type === 'select' ? t('choose') : t('errName');
         box.textContent = msg; box.classList.toggle('hidden', !msg);
         if (msg) ok = false;
       });
@@ -501,18 +563,25 @@ function renderGoals() {
 }
 
 /* ================= TASKS ================= */
-function taskForm(x) {
+function taskForm(x, preDate) {
   openForm({
     title: x ? t('editTask') : t('newTask'),
     fields: [
-      { key: 'title', type: 'text', label: t('fName'), value: x?.title, required: true },
-      { key: 'date', type: 'date', label: t('fDate'), value: x ? x.date : todayIso() },
+      x ? { key: 'title', type: 'text', label: t('fName'), value: x.title, required: true }
+        : { key: 'titles', type: 'list', label: t('fTasks'), required: true, addLabel: t('addMoreTask'), placeholder: t('taskPh') },
+      { key: 'date', type: 'date', label: t('fDate'), value: x ? x.date : (preDate ?? todayIso()) },
       { key: 'priority', type: 'priority', label: t('fPriority'), value: x?.priority },
       { key: 'note', type: 'textarea', label: t('fNote'), value: x?.note },
     ],
     onSave: v => {
-      if (x) Object.assign(x, v); else S.tasks.unshift({ id: uid(), done: false, ...v });
-      toast(t('tSavedTask', v.title)); persist(); render();
+      if (x) { Object.assign(x, v); toast(t('tSavedTask', v.title)); }
+      else {
+        const titles = v.titles.map(s => s.trim()).filter(Boolean);
+        const { titles: _, ...rest } = v;
+        titles.slice().reverse().forEach(title => S.tasks.unshift({ id: uid(), done: false, ...rest, title }));
+        toast(titles.length > 1 ? t('tSavedTasks', titles.length, v.date ? fmtDate(v.date) : t('noDateShort')) : t('tSavedTask', titles[0]));
+      }
+      persist(); render();
     },
     onDelete: x && (() => delItem('tasks', x)),
   });
@@ -523,21 +592,26 @@ function renderTasks() {
   const td = todayIso();
   const sort = a => a.sort((p, q) => (p.date || '9').localeCompare(q.date || '9') || PR_ORDER[p.priority] - PR_ORDER[q.priority]);
   const open = S.tasks.filter(x => !x.done);
+  // как в ежедневнике: каждый будущий день — отдельный блок
+  const tm = addDays(td, 1);
+  const dayLabel = d => { const wd = WD_FULL[S.lang][(new Date(d + 'T00:00').getDay() + 6) % 7]; return (d === tm ? t('sTomorrow') + ' · ' : '') + wd + ', ' + fmtDate(d); };
+  const future = [...new Set(open.filter(x => x.date && x.date > td).map(x => x.date))].sort();
   const groups = [
-    ['sOverdue', sort(open.filter(x => x.date && x.date < td))],
-    ['sToday', sort(open.filter(x => x.date === td))],
-    ['sUpcoming', sort(open.filter(x => x.date && x.date > td))],
-    ['sNoDate', sort(open.filter(x => !x.date))],
-    ['sDone', S.tasks.filter(x => x.done).slice(0, 30)],
+    [t('sOverdue'), sort(open.filter(x => x.date && x.date < td)), true, null],
+    [t('sToday') + ' · ' + fmtDate(td), sort(open.filter(x => x.date === td)), false, td],
+    ...future.map(d => [dayLabel(d), sort(open.filter(x => x.date === d)), false, d]),
+    [t('sNoDate'), sort(open.filter(x => !x.date)), false, ''],
+    [t('sDone'), S.tasks.filter(x => x.done).slice(0, 30), true, null],
   ];
-  const card = x => `<div class="card item ${x.done ? 'done' : ''}" data-id="${x.id}">
+  const card = (x, showDate) => `<div class="card item ${x.done ? 'done' : ''}" data-id="${x.id}">
     <button class="check ${x.done ? 'on' : ''}" data-check></button>
     <div class="body"><div class="name">${esc(x.title)}</div>
-    <div class="meta">${x.date ? `<span class="chip ${!x.done && x.date < td ? 'late' : ''}">${fmtDate(x.date)}</span>` : ''}
+    <div class="meta">${x.date && showDate ? `<span class="chip ${!x.done && x.date < td ? 'late' : ''}">${fmtDate(x.date)}</span>` : ''}
     <span class="chip ${x.priority}">${t(PR_LABEL[x.priority] || 'prMid')}</span>${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   return `<h2>${t('tasksTitle')}</h2>` + (S.tasks.length
-    ? groups.filter(g => g[1].length).map(([k, list]) => `<h3>${t(k)} · ${list.length}</h3>${list.map(card).join('')}`).join('')
+    ? groups.filter(g => g[1].length).map(([label, list, showDate, d]) => `<h3 class="day-h"><span>${esc(label)} · ${list.length}</span>
+      ${d != null ? `<button class="day-add" data-addday="${d}">+</button>` : ''}</h3>${list.map(x => card(x, showDate)).join('')}`).join('')
     : empty('📝', 'emptyTasks'));
 }
 
@@ -639,11 +713,29 @@ function renderMoney() {
 /* ================= GROCERIES ================= */
 let foodSeg = localStorage.getItem(KEY + '.food') || 'list';
 let pQuery = '';
+let pCat = 'all';
 const unitName = u => (UNITS[u] || UNITS.pcs)[S.lang];
 const unitOptions = () => ['pcs', 'kg', 'l', 'pack', 'ten'].map(k => ({ value: k, label: unitName(k) }));
 const prodName = p => p.name || p.names[S.lang] || p.names.ru;
 const storeById = id => S.stores.find(s => s.id === id);
 const byName = (a, b) => prodName(a).localeCompare(prodName(b));
+const pcatById = id => S.pcats.find(c => c.id === id) || S.pcats.find(c => c.id === 'other') || S.pcats[0];
+const pcatName = c => c.name || c.names[S.lang] || c.names.ru;
+const pcOrder = p => S.pcats.indexOf(pcatById(p.pc));
+const byCat = (a, b) => pcOrder(a) - pcOrder(b) || byName(a, b);
+const pcatOptions = () => S.pcats.map(c => ({ value: c.id, label: c.emoji + '  ' + pcatName(c) }));
+function pcatForm(after, back) {
+  openForm({
+    title: t('newPCat'), onCancel: back,
+    fields: [{ key: 'name', type: 'text', label: t('fName'), required: true },
+      { key: 'emoji', type: 'choice', label: t('fIcon'), value: '🏷️', options: PCAT_ICONS.map(e => ({ value: e, label: e })) }],
+    onSave: v => {
+      const c = { id: uid(), name: v.name, emoji: v.emoji || '🏷️' };
+      S.pcats.splice(Math.max(0, S.pcats.findIndex(x => x.id === 'other')), 0, c);
+      persist(); render(); toast(t('tCatAdded', v.name)); after && after(c);
+    },
+  });
+}
 // Цены продукта по магазинам, от дешёвой к дорогой
 const priceList = p => S.stores.filter(s => +p.prices[s.id] > 0).map(s => ({ s, v: +p.prices[s.id] })).sort((a, b) => a.v - b.v);
 const qtyStep = p => (p.unit === 'kg' || p.unit === 'l') ? 0.5 : 1;
@@ -695,6 +787,9 @@ function productForm(p, presetName, draft) {
   const d = draft || {};
   const fields = [
     { key: 'name', type: 'text', label: t('fName'), value: d.name ?? (p ? prodName(p) : (presetName || '')), required: true },
+    { key: 'pc', type: 'select', label: t('fCategory'), value: d.pc || p?.pc || (pCat !== 'all' ? pCat : 'other'), options: pcatOptions() },
+    { key: 'newPc', type: 'action', label: '+ ' + t('newPCat'),
+      onClick: vals => pcatForm(c => productForm(p, presetName, { ...vals, pc: c.id }), () => productForm(p, presetName, vals)) },
     { key: 'unit', type: 'select', label: t('fUnit'), value: d.unit || p?.unit || 'pcs', options: unitOptions() },
   ];
   if (S.stores.length) S.stores.forEach(s => fields.push({ key: 'pr_' + s.id, type: 'amount', label: t('priceIn', s.name), value: ('pr_' + s.id) in d ? d['pr_' + s.id] : p?.prices[s.id] }));
@@ -708,7 +803,7 @@ function productForm(p, presetName, draft) {
     onSave: v => {
       const item = p || { id: uid(), names: null, prices: {}, pdates: {}, hist: {}, inList: foodSeg === 'list', qty: 1, got: false };
       if (!p || v.name !== prodName(p)) item.name = v.name;
-      item.unit = v.unit;
+      item.unit = v.unit; item.pc = v.pc || 'other';
       S.stores.forEach(s => {
         const nv = +v['pr_' + s.id] || 0;
         if (nv > 0) { if (nv !== +item.prices[s.id]) addPrice(item, s.id, nv, todayIso()); }
@@ -752,18 +847,19 @@ function addToListSheet() {
     const box = el.querySelector('#alist'), inp = el.querySelector('#alq');
     const draw = () => {
       const ql = q.trim().toLowerCase();
-      const items = S.products.filter(p => !ql || prodName(p).toLowerCase().includes(ql)).sort(byName);
+      const items = S.products.filter(p => !ql || prodName(p).toLowerCase().includes(ql)).sort(byCat);
+      let lastC = null;
       const exact = S.products.some(p => prodName(p).toLowerCase() === ql);
       box.innerHTML = (ql && !exact ? `<button class="pick new" data-new>+ ${esc(t('createX', q.trim()))}</button>` : '') +
-        items.map(p => { const b = priceList(p)[0];
-          return `<button class="pick ${p.inList ? 'on' : ''}" data-p="${p.id}"><span class="check ${p.inList ? 'on' : ''}"></span><span>${esc(prodName(p))}</span>${b ? `<small>${fmtMoney(b.v)} / ${unitName(p.unit)}</small>` : ''}</button>`; }).join('');
+        items.map(p => { const b = priceList(p)[0], c = pcatById(p.pc), h = c !== lastC ? `<div class="pick-h">${c.emoji} ${esc(pcatName(c))}</div>` : ''; lastC = c;
+          return h + `<button class="pick ${p.inList ? 'on' : ''}" data-p="${p.id}"><span class="check ${p.inList ? 'on' : ''}"></span><span>${esc(prodName(p))}</span>${b ? `<small>${fmtMoney(b.v)} / ${unitName(p.unit)}</small>` : ''}</button>`; }).join('');
     };
     draw();
     inp.oninput = () => { q = inp.value; draw(); };
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.new !== undefined) {
-        const p = { id: uid(), name: q.trim().replace(/^./, c => c.toUpperCase()), names: null, unit: 'pcs', prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false };
+        const p = { id: uid(), name: q.trim().replace(/^./, c => c.toUpperCase()), names: null, unit: 'pcs', pc: 'other', prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false };
         S.products.push(p); setInList(p, true); q = ''; inp.value = '';
       } else {
         const p = S.products.find(x => x.id === b.dataset.p); setInList(p, !p.inList);
@@ -794,7 +890,7 @@ function renderFoodList() {
   const noStores = !S.stores.length ? `<div class="card"><div class="hint" style="background:none;padding:0">${t('emptyStores')}</div>
     <div style="margin-top:10px"><button class="btn ghost small" data-gostores>+ ${t('goStores')}</button></div></div>` : '';
   if (!list.length) return noStores + empty('🧺', 'emptyList');
-  const todo = list.filter(p => !p.got).sort(byName), got = list.filter(p => p.got).sort(byName);
+  const todo = list.filter(p => !p.got).sort(byCat), got = list.filter(p => p.got).sort(byCat);
   // группы по магазину, где продукт дешевле всего
   const groups = new Map(), nop = [];
   let cheap = 0;
@@ -820,7 +916,7 @@ function renderFoodList() {
     const pl = priceList(p), b = pl[0], worst = pl[pl.length - 1];
     return `<div class="card item ${p.got ? 'done' : ''}" data-pid="${p.id}">
       <button class="check ${p.got ? 'on' : ''}" data-got></button>
-      <div class="body"><div class="name">${esc(prodName(p))}</div>
+      <div class="body"><div class="name"><span class="pc-ico">${pcatById(p.pc).emoji}</span>${esc(prodName(p))}</div>
       <div class="meta">${b ? `<b style="color:var(--ink)">${fmtMoney(b.v * p.qty)}</b><span>· ${fmtMoney(b.v)} / ${unitName(p.unit)}</span>` : `<span class="chip">${t('noPrice')}</span>`}
       ${pl.length > 1 && worst.v > b.v ? `<span class="chip low">${t('saveUpTo', fmtMoney((worst.v - b.v) * p.qty))}</span>` : ''}</div>
       ${p.got ? '' : `<div class="qty"><button data-q="-1">−</button><button class="qv" data-qedit>${qtyLabel(p)}</button><button data-q="1">+</button></div>`}</div>
@@ -836,7 +932,7 @@ function renderFoodPrices() {
   const card = p => {
     const pl = priceList(p);
     const diff = pl.length > 1 ? pl[pl.length - 1].v - pl[0].v : 0;
-    return `<div class="card item" data-pid="${p.id}" data-name="${esc(prodName(p).toLowerCase())}">
+    return `<div class="card item" data-pid="${p.id}" data-pc="${pcatById(p.pc).id}" data-name="${esc(prodName(p).toLowerCase())}">
       <div class="body"><div class="name">${esc(prodName(p))} <span class="unit">/ ${unitName(p.unit)}</span></div>
       ${pl.length ? `<div class="prices">${pl.map((r, i) => `<div class="price-row ${i === 0 && diff > 0 ? 'best' : ''}"><span>${esc(r.s.name)}</span>
         <span>${fmtMoney(r.v)}${p.pdates[r.s.id] ? `<small>${fmtDate(p.pdates[r.s.id])}</small>` : ''}</span></div>`).join('')}</div>` : `<div class="meta"><span class="chip">${t('noPrice')}</span></div>`}
@@ -849,14 +945,21 @@ function renderFoodPrices() {
   return `<input class="input search" id="pSearch" placeholder="${t('search')}" value="${esc(pQuery)}" autocomplete="off">` +
     (S.stores.length ? '' : `<div class="card"><div class="hint" style="background:none;padding:0">${t('noStoresHint')}</div>
       <div style="margin-top:10px"><button class="btn ghost small" data-gostores>+ ${t('goStores')}</button></div></div>`) +
-    [...S.products].sort(byName).map(card).join('') +
+    `<div class="cat-chips">${[['all', '', t('allCats')], ...S.pcats.filter(c => S.products.some(p => pcatById(p.pc) === c)).map(c => [c.id, c.emoji, pcatName(c)])]
+      .map(([id, e, n]) => `<button data-pcf="${id}" class="${pCat === id ? 'on' : ''}">${e ? e + ' ' : ''}${esc(n)}</button>`).join('')}</div>` +
+    S.pcats.map(c => { const arr = S.products.filter(p => pcatById(p.pc) === c).sort(byName); return arr.length
+      ? `<div class="pgroup"><h3>${c.emoji} ${esc(pcatName(c))} · ${arr.length}</h3>${arr.map(card).join('')}</div>` : ''; }).join('') +
     `<div id="pNone" class="card hidden"><div class="hint" style="background:none;padding:0" id="pNoneText"></div>
       <button class="btn" style="width:100%;margin-top:10px" id="pCreate"></button></div>`;
 }
 function filterPrices() {
   const q = pQuery.trim().toLowerCase();
   let shown = 0;
-  document.querySelectorAll('#view [data-name]').forEach(c => { const hide = !!q && !c.dataset.name.includes(q); c.classList.toggle('hidden', hide); if (!hide) shown++; });
+  document.querySelectorAll('#view [data-name]').forEach(c => {
+    const hide = (!!q && !c.dataset.name.includes(q)) || (pCat !== 'all' && c.dataset.pc !== pCat);
+    c.classList.toggle('hidden', hide); if (!hide) shown++;
+  });
+  document.querySelectorAll('#view .pgroup').forEach(g => g.classList.toggle('hidden', !g.querySelector('[data-name]:not(.hidden)')));
   // нет точного совпадения — предложить добавить новый продукт
   const box = $('#pNone'); if (!box) return;
   const exact = S.products.some(p => prodName(p).toLowerCase() === q);
@@ -883,6 +986,8 @@ function foodClick(e) {
   if (sg) { foodSeg = sg.dataset.seg; localStorage.setItem(KEY + '.food', foodSeg); render(); return; }
   if (e.target.closest('[data-gostores]')) { foodSeg = 'stores'; localStorage.setItem(KEY + '.food', foodSeg); render(); return storeForm(); }
   if (e.target.closest('#finishShop')) return finishShopping();
+  const pcf = e.target.closest('[data-pcf]');
+  if (pcf) { pCat = pcf.dataset.pcf; document.querySelectorAll('[data-pcf]').forEach(b => b.classList.toggle('on', b === pcf)); filterPrices(); return; }
   if (e.target.closest('#pCreate')) { const n = pQuery.trim().replace(/^./, c => c.toUpperCase()); return productForm(null, n); }
   const hp = e.target.closest('[data-hp]');
   if (hp) return historySheet(S.products.find(x => x.id === hp.dataset.hp));
@@ -1102,6 +1207,10 @@ function renderSettings() {
       <span class="sw" style="background:${bg}"><i style="background:${card}"></i><b style="background:${acc}"></b></span><span>${names[S.lang]}</span></button>`).join('')}</div>
     <h3>${t('categories')}</h3>
     <div class="card">${cats}<div style="margin-top:10px"><button class="btn ghost small" id="addCat">+ ${t('addCategory')}</button></div></div>
+    <h3>${t('pcatsTitle')}</h3>
+    <div class="card">${S.pcats.map(c => `<div class="set-row" data-pcat="${c.id}"><span>${c.emoji}&nbsp; ${esc(pcatName(c))} <span class="chip">${S.products.filter(p => pcatById(p.pc) === c).length}</span></span>
+      ${c.id === 'other' ? '' : `<button class="icon-btn" data-delpcat>${ICON.del}</button>`}</div>`).join('')}
+      <div style="margin-top:10px"><button class="btn ghost small" id="addPCat">+ ${t('newPCat')}</button></div></div>
     <h3>${t('backup')}</h3>
     <div class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost small" id="exportBtn">${t('exportBtn')}</button>
       <button class="btn ghost small" id="importBtn">${t('importBtn')}</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
@@ -1153,6 +1262,8 @@ $('#view').addEventListener('click', async e => {
   const card = e.target.closest('[data-id]');
   const item = card && S[COLL[tab]]?.find(i => i.id === card.dataset.id);
   if (e.target.closest('[data-edit]') && item) return FORM[tab](item);
+  const addDay = e.target.closest('[data-addday]');
+  if (addDay) return taskForm(null, addDay.dataset.addday);
   if (e.target.closest('[data-check]') && item) {
     if (tab === 'tasks') { item.done = !item.done; persist(); render(); if (item.done) toast(t('tTaskDone', item.title)); }
     if (tab === 'buy') toggleBought(item);
@@ -1172,6 +1283,17 @@ $('#view').addEventListener('click', async e => {
   if (tp) { S.theme = tp.dataset.themePick; persist(); render(); toast(t('themeChanged', THEMES.find(x => x[0] === S.theme)[4][S.lang])); return; }
   if (e.target.closest('#langPick')) {
     return dropdown(e.target.closest('#langPick'), LANGS.map(([v, l]) => ({ value: v, label: l })), S.lang, v => { S.lang = v; persist(); render(); toast(t('langChanged')); });
+  }
+  if (e.target.closest('#addPCat')) return pcatForm();
+  const dpc = e.target.closest('[data-delpcat]');
+  if (dpc) {
+    const c = pcatById(dpc.closest('[data-pcat]').dataset.pcat);
+    const used = S.products.filter(p => p.pc === c.id).length;
+    const yes = await confirmBox({ title: t('confirmTitle'), msg: used ? t('pcatInUse', pcatName(c), used) : t('confirmDel', pcatName(c)), ok: t('del') });
+    if (!yes) return;
+    S.products.forEach(p => { if (p.pc === c.id) p.pc = 'other'; });
+    S.pcats = S.pcats.filter(x => x.id !== c.id); if (pCat === c.id) pCat = 'all';
+    persist(); render(); toast(t('tDeleted', pcatName(c))); return;
   }
   if (e.target.closest('#addCat')) {
     return openForm({ title: t('addCategory'), fields: [{ key: 'name', type: 'text', label: t('catName'), required: true }], onSave: v => {

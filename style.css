@@ -245,3 +245,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .hrow{grid-template-columns:72px minmax(0,1fr) auto auto 30px;gap:6px}
 .card-tools{display:flex;flex-direction:column;gap:2px}
 .icon-btn.del:hover{color:var(--red);background:var(--red-soft)}
+/* product categories */
+.cat-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 4px}
+.cat-chips button{flex:none;padding:7px 12px;border-radius:999px;background:var(--soft);color:var(--chip-ink);font-size:13px;font-weight:600;white-space:nowrap}
+.cat-chips button.on{background:var(--accent);color:#fff}
+.pick-h{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 6px 2px}
+.pc-ico{margin-right:6px}
+.emoji-pick button{padding:6px 9px;font-size:20px;line-height:1}
+/* several tasks at once */
+.multi{display:grid;gap:8px;margin-bottom:8px}
+.multi-row{display:flex;align-items:center;gap:8px}
+.multi-n{width:22px;flex:none;text-align:center;color:var(--muted);font-weight:700;font-size:13px}
+.multi-row .input{flex:1}
+.day-h{display:flex;justify-content:space-between;align-items:center}
+.day-add{width:28px;height:28px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:20px;font-weight:700;line-height:1}
