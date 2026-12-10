@@ -259,3 +259,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .multi-row .input{flex:1}
 .day-h{display:flex;justify-content:space-between;align-items:center}
 .day-add{width:28px;height:28px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:20px;font-weight:700;line-height:1}
+/* drag & drop tasks */
+[data-grp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card.dragging{position:relative;z-index:8;box-shadow:var(--pop-shadow);border-color:var(--accent);transition:box-shadow .15s;opacity:.96}

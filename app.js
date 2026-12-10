@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -590,7 +590,9 @@ const PR_ORDER = { high: 0, mid: 1, low: 2 };
 const PR_LABEL = { high: 'prHigh', mid: 'prMid', low: 'prLow' };
 function renderTasks() {
   const td = todayIso();
-  const sort = a => a.sort((p, q) => (p.date || '9').localeCompare(q.date || '9') || PR_ORDER[p.priority] - PR_ORDER[q.priority]);
+  // порядок внутри дня: сначала расставленные вручную (ord), потом остальные по приоритету
+  const oKey = x => x.ord != null ? x.ord : 1e9 + PR_ORDER[x.priority];
+  const sort = a => a.sort((p, q) => (p.date || '9').localeCompare(q.date || '9') || oKey(p) - oKey(q));
   const open = S.tasks.filter(x => !x.done);
   // как в ежедневнике: каждый будущий день — отдельный блок
   const tm = addDays(td, 1);
@@ -603,15 +605,15 @@ function renderTasks() {
     [t('sNoDate'), sort(open.filter(x => !x.date)), false, ''],
     [t('sDone'), S.tasks.filter(x => x.done).slice(0, 30), true, null],
   ];
-  const card = (x, showDate) => `<div class="card item ${x.done ? 'done' : ''}" data-id="${x.id}">
+  const card = (x, showDate, gi) => `<div class="card item ${x.done ? 'done' : ''}" data-id="${x.id}"${gi != null ? ` data-grp="${gi}"` : ''}>
     <button class="check ${x.done ? 'on' : ''}" data-check></button>
     <div class="body"><div class="name">${esc(x.title)}</div>
     <div class="meta">${x.date && showDate ? `<span class="chip ${!x.done && x.date < td ? 'late' : ''}">${fmtDate(x.date)}</span>` : ''}
     <span class="chip ${x.priority}">${t(PR_LABEL[x.priority] || 'prMid')}</span>${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   return `<h2>${t('tasksTitle')}</h2>` + (S.tasks.length
-    ? groups.filter(g => g[1].length).map(([label, list, showDate, d]) => `<h3 class="day-h"><span>${esc(label)} · ${list.length}</span>
-      ${d != null ? `<button class="day-add" data-addday="${d}">+</button>` : ''}</h3>${list.map(x => card(x, showDate)).join('')}`).join('')
+    ? groups.map((g, gi) => [...g, gi]).filter(g => g[1].length).map(([label, list, showDate, d, gi]) => `<h3 class="day-h"><span>${esc(label)} · ${list.length}</span>
+      ${d != null ? `<button class="day-add" data-addday="${d}">+</button>` : ''}</h3>${list.map(x => card(x, showDate, label === t('sDone') ? null : gi)).join('')}`).join('')
     : empty('📝', 'emptyTasks'));
 }
 
@@ -1257,7 +1259,55 @@ function setTab(x) { tab = x; localStorage.setItem(KEY + '.tab', x); scrollTo(0,
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
 $('#fab').onclick = () => FORM[tab] && FORM[tab]();
 
+/* перетаскивание задач: удержать карточку ~0,4 с и вести вверх/вниз */
+const drag = { timer: 0, card: null, startY: 0, curT: 0, x0: 0, y0: 0, justEnded: false };
+function dragStart(card, y) {
+  drag.card = card; drag.startY = y; drag.curT = 0;
+  card.classList.add('dragging'); navigator.vibrate && navigator.vibrate(25);
+}
+function dragMove(y) {
+  const c = drag.card; if (!c) return;
+  const g = c.dataset.grp;
+  const sib = dir => { let n = dir < 0 ? c.previousElementSibling : c.nextElementSibling; return n && n.dataset && n.dataset.grp === g ? n : null; };
+  const shift = fn => { const before = c.getBoundingClientRect().top - drag.curT; fn(); const after = c.getBoundingClientRect().top - drag.curT; drag.startY += after - before; };
+  const r = c.getBoundingClientRect(), mid = r.top + r.height / 2 - drag.curT + (y - drag.startY);
+  const prev = sib(-1), next = sib(1);
+  if (prev) { const pr = prev.getBoundingClientRect(); if (mid < pr.top + pr.height / 2) shift(() => c.parentNode.insertBefore(c, prev)); }
+  if (next) { const nr = next.getBoundingClientRect(); if (mid > nr.top + nr.height / 2) shift(() => c.parentNode.insertBefore(c, next.nextSibling)); }
+  drag.curT = y - drag.startY;
+  c.style.transform = `translateY(${drag.curT}px)`;
+  if (y < 90) scrollBy(0, -10); else if (y > innerHeight - 110) scrollBy(0, 10);
+}
+function dragEnd() {
+  clearTimeout(drag.timer); drag.timer = 0;
+  const c = drag.card; if (!c) return;
+  drag.card = null; drag.justEnded = true; setTimeout(() => { drag.justEnded = false; }, 350);
+  const ids = [...document.querySelectorAll(`#view [data-grp="${c.dataset.grp}"]`)].map(el => el.dataset.id);
+  ids.forEach((id, i) => { const x = S.tasks.find(x => x.id === id); if (x) x.ord = i; });
+  persist(); render();
+}
+function pressStart(e, x, y) {
+  if (tab !== 'tasks') return;
+  const card = e.target.closest('[data-grp]');
+  if (!card || e.target.closest('button')) return;
+  drag.x0 = x; drag.y0 = y;
+  clearTimeout(drag.timer);
+  drag.timer = setTimeout(() => { drag.timer = 0; dragStart(card, drag.y0); }, 400);
+}
+function pressMove(e, x, y) {
+  if (drag.card) { e.cancelable && e.preventDefault(); dragMove(y); return; }
+  if (drag.timer && (Math.abs(x - drag.x0) > 8 || Math.abs(y - drag.y0) > 8)) { clearTimeout(drag.timer); drag.timer = 0; }
+}
+$('#view').addEventListener('touchstart', e => pressStart(e, e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+document.addEventListener('touchmove', e => pressMove(e, e.touches[0].clientX, e.touches[0].clientY), { passive: false });
+document.addEventListener('touchend', dragEnd); document.addEventListener('touchcancel', dragEnd);
+$('#view').addEventListener('mousedown', e => { if (e.button === 0) pressStart(e, e.clientX, e.clientY); });
+document.addEventListener('mousemove', e => pressMove(e, e.clientX, e.clientY));
+document.addEventListener('mouseup', dragEnd);
+$('#view').addEventListener('contextmenu', e => { if (tab === 'tasks' && e.target.closest('[data-grp]')) e.preventDefault(); });
+
 $('#view').addEventListener('click', async e => {
+  if (drag.justEnded) return;
   if (tab === 'food') return foodClick(e);
   const card = e.target.closest('[data-id]');
   const item = card && S[COLL[tab]]?.find(i => i.id === card.dataset.id);
