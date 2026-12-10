@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.2.3';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -178,6 +178,11 @@ const T = {
   notFound:     {ru:'По запросу «%s» ничего не найдено', uzc:'«%s» бўйича ҳеч нарса топилмади', uzl:"«%s» bo'yicha hech narsa topilmadi", en:'Nothing found for “%s”'},
   addProduct:   {ru:'Добавить продукт «%s»', uzc:'«%s» маҳсулотини қўшиш', uzl:"«%s» mahsulotini qo'shish", en:'Add product “%s”'},
   addStoreHere: {ru:'Новый магазин', uzc:'Янги дўкон', uzl:"Yangi do'kon", en:'New store'},
+  qtyTitle:     {ru:'Сколько купить', uzc:'Қанча сотиб олиш', uzl:'Qancha sotib olish', en:'How much to buy'},
+  fQty:         {ru:'Количество', uzc:'Миқдори', uzl:'Miqdori', en:'Amount'},
+  errQty:       {ru:'Введите количество больше нуля', uzc:'Нолдан катта миқдор киритинг', uzl:'Noldan katta miqdor kiriting', en:'Enter an amount above zero'},
+  qtyHintKg:    {ru:'Можно вписать дробное число (0,35) или выбрать граммы', uzc:'Касрли сон (0,35) ёзиш ёки граммни танлаш мумкин', uzl:"Kasrli son (0,35) yozish yoki grammni tanlash mumkin", en:'Enter a decimal (0.35) or switch to grams'},
+  tQty:         {ru:'«%s»: %s', uzc:'«%s»: %s', uzl:'«%s»: %s', en:'“%s”: %s'},
   themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
 };
 const THEMES = [
@@ -195,6 +200,8 @@ const UNITS = {
   l:    {ru:'л', uzc:'л', uzl:'l', en:'l'},
   pack: {ru:'уп.', uzc:'қадоқ', uzl:'qadoq', en:'pack'},
   ten:  {ru:'10 шт', uzc:'10 дона', uzl:'10 dona', en:'10 pcs'},
+  g:    {ru:'г', uzc:'г', uzl:'g', en:'g'},
+  ml:   {ru:'мл', uzc:'мл', uzl:'ml', en:'ml'},
 };
 const PRESET_PRODUCTS = [
   ['bread','pcs',{ru:'Хлеб', uzc:'Нон', uzl:'Non', en:'Bread'}],
@@ -273,7 +280,7 @@ function normalize() {
   S.products.forEach(p => {
     p.prices = p.prices || {}; p.pdates = p.pdates || {}; p.qty = +p.qty > 0 ? +p.qty : 1; p.hist = p.hist || {};
     // перенос: текущие цены из версии 1.1 становятся первой записью истории
-    Object.keys(p.prices).forEach(sid => { if (!p.hist[sid] && +p.prices[sid] > 0) p.hist[sid] = [{ d: p.pdates[sid] || todayIso(), v: +p.prices[sid] }]; });
+    Object.keys(p.prices).forEach(sid => { if (!p.hist[sid] && +p.prices[sid] > 0) p.hist[sid] = [{ d: p.pdates[sid] || (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date()), v: +p.prices[sid] }]; });
   });
 }
 let S;
@@ -633,14 +640,56 @@ function renderMoney() {
 let foodSeg = localStorage.getItem(KEY + '.food') || 'list';
 let pQuery = '';
 const unitName = u => (UNITS[u] || UNITS.pcs)[S.lang];
-const unitOptions = () => Object.keys(UNITS).map(k => ({ value: k, label: unitName(k) }));
+const unitOptions = () => ['pcs', 'kg', 'l', 'pack', 'ten'].map(k => ({ value: k, label: unitName(k) }));
 const prodName = p => p.name || p.names[S.lang] || p.names.ru;
 const storeById = id => S.stores.find(s => s.id === id);
 const byName = (a, b) => prodName(a).localeCompare(prodName(b));
 // Цены продукта по магазинам, от дешёвой к дорогой
 const priceList = p => S.stores.filter(s => +p.prices[s.id] > 0).map(s => ({ s, v: +p.prices[s.id] })).sort((a, b) => a.v - b.v);
 const qtyStep = p => (p.unit === 'kg' || p.unit === 'l') ? 0.5 : 1;
-const fmtQty = q => String(Math.round(q * 10) / 10).replace('.', S.lang === 'en' ? '.' : ',');
+const fmtNumDec = q => String(Math.round(q * 1000) / 1000).replace('.', S.lang === 'en' ? '.' : ',');
+const fmtQty = q => fmtNumDec(q);
+// Количество с единицей: меньше 1 кг/л показываем в граммах/миллилитрах
+const qtyLabel = p => (p.unit === 'kg' || p.unit === 'l') && p.qty < 1
+  ? Math.round(p.qty * 1000) + ' ' + unitName(p.unit === 'kg' ? 'g' : 'ml')
+  : fmtQty(p.qty) + ' ' + unitName(p.unit);
+const SMALL = { kg: 'g', l: 'ml' };
+function qtySheet(p) {
+  const small = SMALL[p.unit];
+  let mode = small && p.qty < 1 ? small : p.unit;
+  const show = () => mode === small ? String(Math.round(p.qty * 1000)) : fmtNumDec(p.qty);
+  const presets = p.unit === 'kg' ? [[0.1, '100 г'], [0.2, '200 г'], [0.25, '250 г'], [0.3, '300 г'], [0.5, '500 г'], [1, '1 кг'], [1.5, '1,5 кг'], [2, '2 кг']]
+    : p.unit === 'l' ? [[0.25, '250 мл'], [0.5, '500 мл'], [0.9, '900 мл'], [1, '1 л'], [1.5, '1,5 л'], [2, '2 л']]
+    : [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [10, '10']];
+  const lbl = s => s.replace('г', unitName('g')).replace('мл', unitName('ml')).replace('кг', unitName('kg')).replace(/ л$/, ' ' + unitName('l'));
+  sheet(`<h4>${t('qtyTitle')}: ${esc(prodName(p))}</h4>
+    <div class="field"><label>${t('fQty')}</label>
+      <div class="qty-row"><input class="input" id="qIn" inputmode="decimal" autocomplete="off">
+      ${small ? `<div class="chips-pick" id="qMode"><button type="button" data-m="${p.unit}">${unitName(p.unit)}</button><button type="button" data-m="${small}">${unitName(small)}</button></div>` : `<span class="unit">${unitName(p.unit)}</span>`}</div>
+      <div class="err hidden" id="qErr"></div></div>
+    ${small ? `<div class="meta" style="color:var(--muted);font-size:13px;margin:-4px 2px 10px">${t('qtyHintKg')}</div>` : ''}
+    <div class="chips-pick">${presets.map(([v, l]) => `<button type="button" data-pv="${v}">${esc(p.unit === 'pcs' || p.unit === 'pack' || p.unit === 'ten' ? l + ' ' + unitName(p.unit) : lbl(l))}</button>`).join('')}</div>
+    <div class="actions"><button class="btn ghost" data-a="no">${t('cancel')}</button><button class="btn" data-a="ok">${t('save')}</button></div>`, (el, close) => {
+    const inp = el.querySelector('#qIn'), err = el.querySelector('#qErr');
+    const marks = () => el.querySelectorAll('#qMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    inp.value = show(); marks();
+    const read = () => { const v = parseFloat(inp.value.replace(',', '.').replace(/[^\d.]/g, '')); return v > 0 ? (mode === small ? v / 1000 : v) : 0; };
+    const saveQty = v => {
+      if (!(v > 0)) { err.textContent = t('errQty'); err.classList.remove('hidden'); return; }
+      p.qty = Math.round(v * 1000) / 1000; close(); persist(); render(); toast(t('tQty', prodName(p), qtyLabel(p)));
+    };
+    el.querySelector('#qMode')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === mode) return;
+      const v = read(); mode = b.dataset.m; marks();
+      if (v > 0) inp.value = mode === small ? String(Math.round(v * 1000)) : fmtNumDec(v);
+    });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) saveQty(+b.dataset.pv); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveQty(read()); });
+    el.querySelector('[data-a=no]').onclick = close;
+    el.querySelector('[data-a=ok]').onclick = () => saveQty(read());
+    if (!('ontouchstart' in window)) { inp.focus(); inp.select(); }
+  });
+}
 
 function productForm(p, presetName, draft) {
   const d = draft || {};
@@ -774,7 +823,7 @@ function renderFoodList() {
       <div class="body"><div class="name">${esc(prodName(p))}</div>
       <div class="meta">${b ? `<b style="color:var(--ink)">${fmtMoney(b.v * p.qty)}</b><span>· ${fmtMoney(b.v)} / ${unitName(p.unit)}</span>` : `<span class="chip">${t('noPrice')}</span>`}
       ${pl.length > 1 && worst.v > b.v ? `<span class="chip low">${t('saveUpTo', fmtMoney((worst.v - b.v) * p.qty))}</span>` : ''}</div>
-      ${p.got ? '' : `<div class="qty"><button data-q="-1">−</button><span>${fmtQty(p.qty)} ${unitName(p.unit)}</span><button data-q="1">+</button></div>`}</div>
+      ${p.got ? '' : `<div class="qty"><button data-q="-1">−</button><button class="qv" data-qedit>${qtyLabel(p)}</button><button data-q="1">+</button></div>`}</div>
       <button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
   };
   return noStores + summary +
@@ -840,10 +889,11 @@ function foodClick(e) {
   const pc = e.target.closest('[data-pid]'), p = pc && S.products.find(x => x.id === pc.dataset.pid);
   if (p) {
     if (e.target.closest('[data-got]')) { p.got = !p.got; persist(); render(); return; }
+    if (e.target.closest('[data-qedit]')) return qtySheet(p);
     const q = e.target.closest('[data-q]');
     if (q) {
-      const st = qtyStep(p), nq = Math.round((p.qty + +q.dataset.q * st) * 10) / 10;
-      if (nq < st) setInList(p, false); else p.qty = nq;
+      const st = qtyStep(p), nq = Math.round((p.qty + +q.dataset.q * st) * 1000) / 1000;
+      if (nq <= 0) setInList(p, false); else p.qty = nq;
       persist(); render(); return;
     }
     if (e.target.closest('[data-hist]')) return historySheet(p);
