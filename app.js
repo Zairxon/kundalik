@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -175,6 +175,8 @@ const T = {
   hConst:       {ru:'День Конституции', uzc:'Конституция куни', uzl:'Konstitutsiya kuni', en:'Constitution Day'},
   hRamazan:     {ru:'Рамазан хайит', uzc:'Рамазон ҳайити', uzl:'Ramazon hayiti', en:'Eid al-Fitr'},
   hQurbon:      {ru:'Курбан хайит', uzc:'Қурбон ҳайити', uzl:'Qurbon hayiti', en:'Eid al-Adha'},
+  notFound:     {ru:'По запросу «%s» ничего не найдено', uzc:'«%s» бўйича ҳеч нарса топилмади', uzl:"«%s» bo'yicha hech narsa topilmadi", en:'Nothing found for “%s”'},
+  addProduct:   {ru:'Добавить продукт «%s»', uzc:'«%s» маҳсулотини қўшиш', uzl:"«%s» mahsulotini qo'shish", en:'Add product “%s”'},
   themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
 };
 const THEMES = [
@@ -636,9 +638,9 @@ const priceList = p => S.stores.filter(s => +p.prices[s.id] > 0).map(s => ({ s, 
 const qtyStep = p => (p.unit === 'kg' || p.unit === 'l') ? 0.5 : 1;
 const fmtQty = q => String(Math.round(q * 10) / 10).replace('.', S.lang === 'en' ? '.' : ',');
 
-function productForm(p) {
+function productForm(p, presetName) {
   const fields = [
-    { key: 'name', type: 'text', label: t('fName'), value: p ? prodName(p) : '', required: true },
+    { key: 'name', type: 'text', label: t('fName'), value: p ? prodName(p) : (presetName || ''), required: true },
     { key: 'unit', type: 'select', label: t('fUnit'), value: p?.unit || 'pcs', options: unitOptions() },
   ];
   if (S.stores.length) S.stores.forEach(s => fields.push({ key: 'pr_' + s.id, type: 'amount', label: t('priceIn', s.name), value: p?.prices[s.id] }));
@@ -782,16 +784,29 @@ function renderFoodPrices() {
       ${(() => { const c = priceChanges(p)[0]; return c ? `<div class="meta">${trendChip(c.pct)}<span>${esc(c.s.name)} · ${fmtDate(c.d)}</span></div>` : ''; })()}
       <div class="goal-actions"><button class="btn ghost small ${p.inList ? 'on' : ''}" data-tolist>${p.inList ? '✓ ' + t('inList') : '+ ' + t('toList')}</button>
         ${pl.length ? `<button class="btn ghost small" data-hist>📈 ${t('chartBtn')}</button>` : ''}</div>
-      </div><button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
+      </div><div class="card-tools"><button class="icon-btn" data-pedit>${ICON.edit}</button><button class="icon-btn del" data-pdel>${ICON.del}</button></div></div>`;
   };
   return `<input class="input search" id="pSearch" placeholder="${t('search')}" value="${esc(pQuery)}" autocomplete="off">` +
     (S.stores.length ? '' : `<div class="card"><div class="hint" style="background:none;padding:0">${t('noStoresHint')}</div>
       <div style="margin-top:10px"><button class="btn ghost small" data-gostores>+ ${t('goStores')}</button></div></div>`) +
-    [...S.products].sort(byName).map(card).join('');
+    [...S.products].sort(byName).map(card).join('') +
+    `<div id="pNone" class="card hidden"><div class="hint" style="background:none;padding:0" id="pNoneText"></div>
+      <button class="btn" style="width:100%;margin-top:10px" id="pCreate"></button></div>`;
 }
 function filterPrices() {
   const q = pQuery.trim().toLowerCase();
-  document.querySelectorAll('#view [data-name]').forEach(c => c.classList.toggle('hidden', !!q && !c.dataset.name.includes(q)));
+  let shown = 0;
+  document.querySelectorAll('#view [data-name]').forEach(c => { const hide = !!q && !c.dataset.name.includes(q); c.classList.toggle('hidden', hide); if (!hide) shown++; });
+  // нет точного совпадения — предложить добавить новый продукт
+  const box = $('#pNone'); if (!box) return;
+  const exact = S.products.some(p => prodName(p).toLowerCase() === q);
+  box.classList.toggle('hidden', !q || exact);
+  if (q && !exact) {
+    const name = pQuery.trim().replace(/^./, c => c.toUpperCase());
+    $('#pNoneText').textContent = shown ? '' : t('notFound', pQuery.trim());
+    $('#pNoneText').classList.toggle('hidden', !!shown);
+    $('#pCreate').textContent = '+ ' + t('addProduct', name);
+  }
 }
 function renderFoodStores() {
   if (!S.stores.length) return empty('🏪', 'emptyStores');
@@ -808,6 +823,7 @@ function foodClick(e) {
   if (sg) { foodSeg = sg.dataset.seg; localStorage.setItem(KEY + '.food', foodSeg); render(); return; }
   if (e.target.closest('[data-gostores]')) { foodSeg = 'stores'; localStorage.setItem(KEY + '.food', foodSeg); render(); return storeForm(); }
   if (e.target.closest('#finishShop')) return finishShopping();
+  if (e.target.closest('#pCreate')) { const n = pQuery.trim().replace(/^./, c => c.toUpperCase()); return productForm(null, n); }
   const hp = e.target.closest('[data-hp]');
   if (hp) return historySheet(S.products.find(x => x.id === hp.dataset.hp));
   const pc = e.target.closest('[data-pid]'), p = pc && S.products.find(x => x.id === pc.dataset.pid);
@@ -820,6 +836,7 @@ function foodClick(e) {
       persist(); render(); return;
     }
     if (e.target.closest('[data-hist]')) return historySheet(p);
+    if (e.target.closest('[data-pdel]')) return delItem('products', p, prodName(p));
     if (e.target.closest('[data-tolist]')) { setInList(p, !p.inList); if (p.inList) p.qty = 1; persist(); render(); filterPrices(); return; }
     if (e.target.closest('[data-pedit]') || (foodSeg === 'prices' && !e.target.closest('button'))) return productForm(p);
     return;
