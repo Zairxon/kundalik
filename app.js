@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -177,6 +177,7 @@ const T = {
   hQurbon:      {ru:'Курбан хайит', uzc:'Қурбон ҳайити', uzl:'Qurbon hayiti', en:'Eid al-Adha'},
   notFound:     {ru:'По запросу «%s» ничего не найдено', uzc:'«%s» бўйича ҳеч нарса топилмади', uzl:"«%s» bo'yicha hech narsa topilmadi", en:'Nothing found for “%s”'},
   addProduct:   {ru:'Добавить продукт «%s»', uzc:'«%s» маҳсулотини қўшиш', uzl:"«%s» mahsulotini qo'shish", en:'Add product “%s”'},
+  addStoreHere: {ru:'Новый магазин', uzc:'Янги дўкон', uzl:"Yangi do'kon", en:'New store'},
   themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
 };
 const THEMES = [
@@ -313,12 +314,12 @@ function toast(msg) {
   clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('show'), 2600);
 }
 function closePopups() { document.querySelectorAll('.dd,.cal').forEach(e => e.remove()); }
-function sheet(html, onMount) {
+function sheet(html, onMount, onDismiss) {
   const bd = document.createElement('div');
   bd.className = 'backdrop';
   bd.innerHTML = `<div class="sheet">${html}</div>`;
   const close = () => { closePopups(); bd.remove(); };
-  bd.addEventListener('mousedown', e => { if (e.target === bd) close(); });
+  bd.addEventListener('mousedown', e => { if (e.target === bd) { close(); onDismiss && onDismiss(); } });
   $('#layer').appendChild(bd);
   onMount && onMount(bd.querySelector('.sheet'), close);
   return close;
@@ -385,7 +386,7 @@ function calendar(anchor, value, onPick) {
 
 /* ================= FORM ================= */
 // fields: {key, type: text|textarea|date|select|priority|amount|range, label, value, options, required}
-function openForm({ title, fields, onSave, onDelete }) {
+function openForm({ title, fields, onSave, onDelete, onCancel }) {
   const vals = {}; fields.forEach(f => vals[f.key] = f.value ?? (f.type === 'priority' ? 'mid' : f.type === 'range' ? 0 : ''));
   const prOpts = [['low', 'prLow'], ['mid', 'prMid'], ['high', 'prHigh']];
   const fieldHtml = f => {
@@ -396,6 +397,7 @@ function openForm({ title, fields, onSave, onDelete }) {
       case 'select': return `${lab}<button type="button" class="input picker" data-k="${f.key}" data-pick="select"></button>`;
       case 'priority': return `${lab}<div class="chips-pick" data-k="${f.key}">${prOpts.map(([v, k]) => `<button type="button" data-v="${v}">${t(k)}</button>`).join('')}</div>`;
       case 'amount': return `${lab}<input class="input" inputmode="numeric" data-k="${f.key}" placeholder="0" value="${vals[f.key] ? fmtNum(vals[f.key]) : ''}">`;
+      case 'action': return `<button type="button" class="btn ghost small" data-act="${f.key}">${esc(f.label)}</button>`;
       case 'hint': return `<div class="hint">${esc(f.label)}</div>`;
       case 'range': return `<label>${esc(f.label)}: <b data-rv>${vals[f.key]}%</b></label><input type="range" min="0" max="100" step="5" data-k="${f.key}" value="${vals[f.key]}">`;
       default: return `${lab}<input class="input" data-k="${f.key}" value="${esc(vals[f.key])}">`;
@@ -412,6 +414,8 @@ function openForm({ title, fields, onSave, onDelete }) {
     });
     refresh();
     el.addEventListener('click', e => {
+      const act = e.target.closest('[data-act]');
+      if (act) { close(); fields.find(f => f.key === act.dataset.act).onClick({ ...vals }); return; }
       const p = e.target.closest('[data-pick]');
       if (p) {
         const f = fields.find(f => f.key === p.dataset.k);
@@ -431,7 +435,7 @@ function openForm({ title, fields, onSave, onDelete }) {
         vals[f.key] = +inp.value; el.querySelector('[data-rv]').textContent = inp.value + '%';
       } else vals[f.key] = inp.value;
     }));
-    el.querySelector('[data-a=cancel]').onclick = close;
+    el.querySelector('[data-a=cancel]').onclick = () => { close(); onCancel && onCancel(); };
     if (onDelete) el.querySelector('[data-a=del]').onclick = async () => { close(); await onDelete(); };
     el.querySelector('[data-a=save]').onclick = () => {
       let ok = true;
@@ -439,7 +443,7 @@ function openForm({ title, fields, onSave, onDelete }) {
         const box = el.querySelector(`[data-f="${f.key}"] .err`);
         let msg = '';
         if (f.required && f.type === 'amount' && !(vals[f.key] > 0)) msg = t('errAmount');
-        else if (f.required && !String(vals[f.key]).trim()) msg = t('errName');
+        else if (f.required && !String(vals[f.key]).trim()) msg = f.type === 'select' ? t('choose') : t('errName');
         box.textContent = msg; box.classList.toggle('hidden', !msg);
         if (msg) ok = false;
       });
@@ -448,7 +452,7 @@ function openForm({ title, fields, onSave, onDelete }) {
       close(); onSave(vals);
     };
     const first = el.querySelector('input.input'); if (first && !('ontouchstart' in window)) first.focus();
-  });
+  }, onCancel);
 }
 const fmtNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -638,13 +642,17 @@ const priceList = p => S.stores.filter(s => +p.prices[s.id] > 0).map(s => ({ s, 
 const qtyStep = p => (p.unit === 'kg' || p.unit === 'l') ? 0.5 : 1;
 const fmtQty = q => String(Math.round(q * 10) / 10).replace('.', S.lang === 'en' ? '.' : ',');
 
-function productForm(p, presetName) {
+function productForm(p, presetName, draft) {
+  const d = draft || {};
   const fields = [
-    { key: 'name', type: 'text', label: t('fName'), value: p ? prodName(p) : (presetName || ''), required: true },
-    { key: 'unit', type: 'select', label: t('fUnit'), value: p?.unit || 'pcs', options: unitOptions() },
+    { key: 'name', type: 'text', label: t('fName'), value: d.name ?? (p ? prodName(p) : (presetName || '')), required: true },
+    { key: 'unit', type: 'select', label: t('fUnit'), value: d.unit || p?.unit || 'pcs', options: unitOptions() },
   ];
-  if (S.stores.length) S.stores.forEach(s => fields.push({ key: 'pr_' + s.id, type: 'amount', label: t('priceIn', s.name), value: p?.prices[s.id] }));
+  if (S.stores.length) S.stores.forEach(s => fields.push({ key: 'pr_' + s.id, type: 'amount', label: t('priceIn', s.name), value: ('pr_' + s.id) in d ? d['pr_' + s.id] : p?.prices[s.id] }));
   else fields.push({ key: 'hint', type: 'hint', label: t('noStoresHint') });
+  // новый магазин прямо из формы: после создания форма откроется снова с введёнными данными
+  fields.push({ key: 'newStore', type: 'action', label: '+ ' + t('addStoreHere'),
+    onClick: vals => storeForm(null, () => productForm(p, presetName, vals), () => productForm(p, presetName, vals)) });
   openForm({
     title: p ? t('editProduct') : t('newProduct'),
     fields,
@@ -663,13 +671,16 @@ function productForm(p, presetName) {
     onDelete: p && (() => delItem('products', p, prodName(p))),
   });
 }
-function storeForm(s) {
+function storeForm(s, after, back) {
   openForm({
+    onCancel: back,
     title: s ? t('editStore') : t('newStore'),
     fields: [{ key: 'name', type: 'text', label: t('storeName'), value: s?.name, required: true }],
     onSave: v => {
-      if (s) s.name = v.name; else S.stores.push({ id: uid(), name: v.name });
+      let st = s;
+      if (s) s.name = v.name; else { st = { id: uid(), name: v.name }; S.stores.push(st); }
       persist(); render(); toast(t('tSavedStore', v.name));
+      after && after(st);
     },
     onDelete: s && (async () => {
       const n = S.products.filter(p => +p.prices[s.id] > 0).length;
@@ -955,13 +966,16 @@ function historySheet(p) {
     });
   });
 }
-function addPriceForm(p) {
+function addPriceForm(p, draft) {
+  const d = draft || {};
   const fields = [];
-  if (!p) fields.push({ key: 'pid', type: 'select', label: t('fProduct'), value: '', required: true, options: [...S.products].sort(byName).map(x => ({ value: x.id, label: prodName(x) })) });
+  if (!p) fields.push({ key: 'pid', type: 'select', label: t('fProduct'), value: d.pid || '', required: true, options: [...S.products].sort(byName).map(x => ({ value: x.id, label: prodName(x) })) });
   fields.push(
-    { key: 'sid', type: 'select', label: t('fStore'), value: S.stores[0]?.id, required: true, options: S.stores.map(s => ({ value: s.id, label: s.name, color: storeColor(s.id) })) },
-    { key: 'v', type: 'amount', label: t('fPriceNow'), required: true },
-    { key: 'd', type: 'date', label: t('fDate'), value: todayIso() },
+    { key: 'sid', type: 'select', label: t('fStore'), value: d.sid || S.stores[0]?.id, required: true, options: S.stores.map(s => ({ value: s.id, label: s.name, color: storeColor(s.id) })) },
+    { key: 'newStore', type: 'action', label: '+ ' + t('addStoreHere'),
+      onClick: vals => storeForm(null, st => addPriceForm(p, { ...vals, sid: st.id }), () => addPriceForm(p, vals)) },
+    { key: 'v', type: 'amount', label: t('fPriceNow'), value: d.v, required: true },
+    { key: 'd', type: 'date', label: t('fDate'), value: d.d || todayIso() },
   );
   openForm({
     title: t('addPrice') + (p ? ': ' + prodName(p) : ''),
@@ -1057,7 +1071,7 @@ async function delItem(coll, item, label) {
 const RENDER = { goals: renderGoals, tasks: renderTasks, buy: renderBuy, food: renderFood, money: renderMoney, settings: renderSettings };
 const COLL = { goals: 'goals', tasks: 'tasks', buy: 'buys', money: 'expenses' };
 const FORM = { goals: goalForm, tasks: taskForm, buy: buyForm, money: expenseForm,
-  food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'trend' ? (S.stores.length ? addPriceForm() : storeForm()) : foodSeg === 'stores' ? storeForm() : addToListSheet() };
+  food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'trend' ? addPriceForm() : foodSeg === 'stores' ? storeForm() : addToListSheet() };
 
 function applyTheme() {
   const th = THEMES.find(x => x[0] === S.theme) || THEMES[0];
