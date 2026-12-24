@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.3';
+const APP_VERSION = '1.3.4';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -316,6 +316,10 @@ function normalize() {
   if ((S.seedV || 0) < 2) { // 1.3: новые готовые продукты (пряности)
     seedProducts().filter(x => ['p_cumin', 'p_pepper', 'p_redpepper', 'p_coriander'].includes(x.id) && !S.products.some(y => y.id === x.id)).forEach(x => S.products.push(x));
     S.seedV = 2;
+  }
+  if (S.seedV < 3) { // 1.3.4: «10 шт» вводится в штуках; вписанные раньше 30 означали 30 штук, а не 30 десятков
+    S.products.forEach(p => { if (p.unit === 'ten' && p.qty >= 10) p.qty = p.qty / 10; });
+    S.seedV = 3;
   }
   S.products.forEach(p => { if (!S.pcats.some(c => c.id === p.pc)) p.pc = PRESET_PC[p.id.slice(2)] || 'other'; });
   S.products.forEach(p => {
@@ -746,30 +750,32 @@ const qtyStep = p => (p.unit === 'kg' || p.unit === 'l') ? 0.5 : 1;
 const fmtNumDec = q => String(Math.round(q * 1000) / 1000).replace('.', S.lang === 'en' ? '.' : ',');
 const fmtQty = q => fmtNumDec(q);
 // Количество с единицей: меньше 1 кг/л показываем в граммах/миллилитрах
-const qtyLabel = p => (p.unit === 'kg' || p.unit === 'l') && p.qty < 1
+// Единица «10 шт»: цена за десяток, qty хранится в десятках, а показываем и вводим штуки
+const qtyLabel = p => p.unit === 'ten' ? Math.round(p.qty * 10) + ' ' + unitName('pcs') : (p.unit === 'kg' || p.unit === 'l') && p.qty < 1
   ? Math.round(p.qty * 1000) + ' ' + unitName(p.unit === 'kg' ? 'g' : 'ml')
   : fmtQty(p.qty) + ' ' + unitName(p.unit);
 const SMALL = { kg: 'g', l: 'ml' };
 function qtySheet(p) {
-  const small = SMALL[p.unit];
+  const small = SMALL[p.unit], ten = p.unit === 'ten', qUnit = unitName(ten ? 'pcs' : p.unit);
   let mode = small && p.qty < 1 ? small : p.unit;
-  const show = () => mode === small ? String(Math.round(p.qty * 1000)) : fmtNumDec(p.qty);
+  const show = () => mode === small ? String(Math.round(p.qty * 1000)) : ten ? String(Math.round(p.qty * 10)) : fmtNumDec(p.qty);
   const presets = p.unit === 'kg' ? [[0.1, '100 г'], [0.2, '200 г'], [0.25, '250 г'], [0.3, '300 г'], [0.5, '500 г'], [1, '1 кг'], [1.5, '1,5 кг'], [2, '2 кг']]
     : p.unit === 'l' ? [[0.25, '250 мл'], [0.5, '500 мл'], [0.9, '900 мл'], [1, '1 л'], [1.5, '1,5 л'], [2, '2 л']]
+    : ten ? [[0.5, '5'], [1, '10'], [1.5, '15'], [2, '20'], [3, '30'], [6, '60']]
     : [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [10, '10']];
   const lbl = s => s.replace('г', unitName('g')).replace('мл', unitName('ml')).replace('кг', unitName('kg')).replace(/ л$/, ' ' + unitName('l'));
   sheet(`<h4>${t('qtyTitle')}: ${esc(prodName(p))}</h4>
     <div class="field"><label>${t('fQty')}</label>
       <div class="qty-row"><input class="input" id="qIn" inputmode="decimal" autocomplete="off">
-      ${small ? `<div class="chips-pick" id="qMode"><button type="button" data-m="${p.unit}">${unitName(p.unit)}</button><button type="button" data-m="${small}">${unitName(small)}</button></div>` : `<span class="unit">${unitName(p.unit)}</span>`}</div>
+      ${small ? `<div class="chips-pick" id="qMode"><button type="button" data-m="${p.unit}">${unitName(p.unit)}</button><button type="button" data-m="${small}">${unitName(small)}</button></div>` : `<span class="unit">${qUnit}</span>`}</div>
       <div class="err hidden" id="qErr"></div></div>
     ${small ? `<div class="meta" style="color:var(--muted);font-size:13px;margin:-4px 2px 10px">${t('qtyHintKg')}</div>` : ''}
-    <div class="chips-pick">${presets.map(([v, l]) => `<button type="button" data-pv="${v}">${esc(p.unit === 'pcs' || p.unit === 'pack' || p.unit === 'ten' ? l + ' ' + unitName(p.unit) : lbl(l))}</button>`).join('')}</div>
+    <div class="chips-pick">${presets.map(([v, l]) => `<button type="button" data-pv="${v}">${esc(p.unit === 'pcs' || p.unit === 'pack' || p.unit === 'ten' ? l + ' ' + qUnit : lbl(l))}</button>`).join('')}</div>
     <div class="actions"><button class="btn ghost" data-a="no">${t('cancel')}</button><button class="btn" data-a="ok">${t('save')}</button></div>`, (el, close) => {
     const inp = el.querySelector('#qIn'), err = el.querySelector('#qErr');
     const marks = () => el.querySelectorAll('#qMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     inp.value = show(); marks();
-    const read = () => { const v = parseFloat(inp.value.replace(',', '.').replace(/[^\d.]/g, '')); return v > 0 ? (mode === small ? v / 1000 : v) : 0; };
+    const read = () => { const v = parseFloat(inp.value.replace(',', '.').replace(/[^\d.]/g, '')); return v > 0 ? (mode === small ? v / 1000 : ten ? Math.round(v) / 10 : v) : 0; };
     const saveQty = v => {
       if (!(v > 0)) { err.textContent = t('errQty'); err.classList.remove('hidden'); return; }
       p.qty = Math.round(v * 1000) / 1000; close(); persist(); render(); toast(t('tQty', prodName(p), qtyLabel(p)));
