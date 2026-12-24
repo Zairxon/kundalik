@@ -265,7 +265,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 /* compact checklist (planned purchases) */
 .clist{padding:2px 6px 2px 12px}
 .crow{align-items:center;gap:10px;padding:5px 0;min-height:42px}
-.crow+.crow{border-top:1px solid var(--line)}
+.crow:not(.hidden)~.crow:not(.hidden){border-top:1px solid var(--line)}
 .crow .check{width:22px;height:22px;border-radius:7px;margin:0;position:relative}
 .crow .check::before{content:"";position:absolute;inset:-11px -8px -11px -13px}
 .crow .name{font-size:15px}
@@ -274,3 +274,30 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .crow .cnote{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crow .cprice{font-size:14px;white-space:nowrap;flex:none}
 .crow.done .cprice{color:var(--muted);font-weight:600}
+/* compact lists on every tab */
+.crow small.late{color:var(--red);font-weight:600}
+.crow small b{color:var(--ink)}
+.crow .good,.crow .good b{color:var(--green)}
+.crow .qty{margin:0;flex:none}
+.crow .qty .qv{min-width:50px;padding:0 4px;display:grid;place-items:center}
+.crow span.qv{text-decoration:none!important}
+.crow .progress{height:5px;margin-top:5px}
+.crow .icon-btn{width:32px}
+.crow .icon-btn+.icon-btn{margin-left:-8px}
+.crow .icon-btn.add{color:var(--accent)}
+.crow .icon-btn.add.on{color:var(--green);background:var(--green-soft)}
+.crow .unit{font-size:12px}
+.cprices{display:flex;flex-wrap:wrap;gap:0 10px;color:var(--muted);font-size:12.5px;margin-top:1px}
+.cprices b{color:var(--ink);white-space:nowrap}
+.crow.dragging{position:relative;z-index:8;background:var(--card);border-radius:10px;box-shadow:var(--pop-shadow);outline:1.5px solid var(--accent)}
+h2{margin:2px 4px 10px}
+h3{margin:14px 6px 6px}
+.card{padding:11px 14px}
+.total{font-size:25px}
+.set-row{padding:5px 2px;min-height:44px}
+.card.clist{padding:2px 6px 2px 12px}
+.crow small.line{display:block;overflow:hidden;text-overflow:ellipsis}
+.crow .qty{gap:0;padding:1px}
+.crow .qty button:not(.qv){width:28px}
+.crow .qty .qv{min-width:46px;padding:0 2px}
+.crow .pc-ico{margin-right:4px}

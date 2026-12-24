@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.4';
+const APP_VERSION = '1.3.5';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -352,6 +352,9 @@ const catById = id => S.cats.find(c => c.id === id);
 const $ = s => document.querySelector(s);
 
 const ICON = {
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  chart: '<svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
   cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
@@ -551,21 +554,23 @@ function goalForm(g) {
     onDelete: g && (() => delItem('goals', g)),
   });
 }
+// узкий список: строки в одной карточке
+const clist = (a, row) => `<div class="card clist">${a.map(row).join('')}</div>`;
 function renderGoals() {
   const active = S.goals.filter(g => !g.doneAt), done = S.goals.filter(g => g.doneAt);
   const card = g => {
     const late = g.deadline && !g.doneAt && g.deadline < todayIso();
-    return `<div class="card item ${g.doneAt ? 'done' : ''}" data-id="${g.id}">
-      <div class="body"><div class="name">${esc(g.title)}</div>
-      ${g.note ? `<div class="meta">${esc(g.note)}</div>` : ''}
-      <div class="meta">${g.deadline ? `<span class="chip ${late ? 'late' : ''}">${t('fDeadline')}: ${fmtDate(g.deadline)}</span>` : ''}<span class="chip">${g.progress || 0}%</span></div>
-      <div class="progress"><i style="width:${g.progress || 0}%;${g.doneAt ? 'background:var(--green)' : ''}"></i></div>
-      ${g.doneAt ? '' : `<div class="goal-actions"><button class="btn ghost small" data-step="-10">−10%</button><button class="btn ghost small" data-step="10">+10%</button></div>`}
-      </div><button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
+    return `<div class="crow item ${g.doneAt ? 'done' : ''}" data-id="${g.id}">
+      <div class="body"><span class="name">${esc(g.title)}</span>
+      ${g.deadline ? `<small class="${late ? 'late' : ''}">${fmtDate(g.deadline)}</small>` : ''}
+      ${g.note ? `<div class="cnote">${esc(g.note)}</div>` : ''}
+      <div class="progress"><i style="width:${g.progress || 0}%;${g.doneAt ? 'background:var(--green)' : ''}"></i></div></div>
+      ${g.doneAt ? '' : `<div class="qty"><button data-step="-10">−</button><span class="qv">${g.progress || 0}%</span><button data-step="10">+</button></div>`}
+      <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
   return `<h2>${t('goalsTitle')}</h2>` + (S.goals.length ? `
-    ${active.length ? `<h3>${t('goalsActive')}</h3>${active.map(card).join('')}` : ''}
-    ${done.length ? `<h3>${t('goalsDone')}</h3>${done.map(card).join('')}` : ''}` : empty('🎯', 'emptyGoals'));
+    ${active.length ? `<h3>${t('goalsActive')}</h3>${clist(active, card)}` : ''}
+    ${done.length ? `<h3>${t('goalsDone')}</h3>${clist(done, card)}` : ''}` : empty('🎯', 'emptyGoals'));
 }
 
 /* ================= TASKS ================= */
@@ -611,15 +616,16 @@ function renderTasks() {
     [t('sNoDate'), sort(open.filter(x => !x.date)), false, ''],
     [t('sDone'), S.tasks.filter(x => x.done).slice(0, 30), true, null],
   ];
-  const card = (x, showDate, gi) => `<div class="card item ${x.done ? 'done' : ''}" data-id="${x.id}"${gi != null ? ` data-grp="${gi}"` : ''}>
+  const card = (x, showDate, gi) => `<div class="crow item ${x.done ? 'done' : ''}" data-id="${x.id}"${gi != null ? ` data-grp="${gi}"` : ''}>
     <button class="check ${x.done ? 'on' : ''}" data-check></button>
-    <div class="body"><div class="name">${esc(x.title)}</div>
-    <div class="meta">${x.date && showDate ? `<span class="chip ${!x.done && x.date < td ? 'late' : ''}">${fmtDate(x.date)}</span>` : ''}
-    <span class="chip ${x.priority}">${t(PR_LABEL[x.priority] || 'prMid')}</span>${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
+    <div class="body"><span class="name">${esc(x.title)}</span>
+    ${!x.done && x.priority === 'high' ? `<span class="chip high">${t('prHigh')}</span>` : ''}
+    ${x.date && showDate ? `<small class="${!x.done && x.date < td ? 'late' : ''}">${fmtDate(x.date)}</small>` : ''}
+    ${x.note ? `<div class="cnote">${esc(x.note)}</div>` : ''}</div>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   return `<h2>${t('tasksTitle')}</h2>` + (S.tasks.length
     ? groups.map((g, gi) => [...g, gi]).filter(g => g[1].length).map(([label, list, showDate, d, gi]) => `<h3 class="day-h"><span>${esc(label)} · ${list.length}</span>
-      ${d != null ? `<button class="day-add" data-addday="${d}">+</button>` : ''}</h3>${list.map(x => card(x, showDate, label === t('sDone') ? null : gi)).join('')}`).join('')
+      ${d != null ? `<button class="day-add" data-addday="${d}">+</button>` : ''}</h3>${clist(list, x => card(x, showDate, label === t('sDone') ? null : gi))}`).join('')
     : empty('📝', 'emptyTasks'));
 }
 
@@ -665,11 +671,10 @@ function renderBuy() {
     ${b.price ? `<b class="cprice">${fmtMoney(b.price)}</b>` : ''}
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
-  const list = a => `<div class="card clist">${a.map(row).join('')}</div>`;
   return `<h2>${t('buyTitle')}</h2>` + (S.buys.length ? `
     ${planned.length ? `<div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('buyTotal')}</div><div class="total">${fmtMoney(total)}</div></div>
-    <h3>${t('buyPlanned')} · ${planned.length}</h3>${list(planned)}` : ''}
-    ${bought.length ? `<h3>${t('buyBought')} · ${bought.length}</h3>${list(bought)}` : ''}` : empty('🛒', 'emptyBuy'));
+    <h3>${t('buyPlanned')} · ${planned.length}</h3>${clist(planned, row)}` : ''}
+    ${bought.length ? `<h3>${t('buyBought')} · ${bought.length}</h3>${clist(bought, row)}` : ''}` : empty('🛒', 'emptyBuy'));
 }
 
 /* ================= EXPENSES ================= */
@@ -707,15 +712,16 @@ function renderMoney() {
   }).join('');
   const item = e => {
     const c = catById(e.cat);
-    return `<div class="card item" data-id="${e.id}"><span class="dot" style="background:${c?.color || '#999'};margin-top:7px"></span>
-    <div class="body"><div class="name">${fmtMoney(e.amount)}</div>
-    <div class="meta"><span>${esc(catName(c))}</span><span>· ${fmtDate(e.date)}</span>${e.title ? `<span>· ${esc(e.title)}</span>` : ''}</div></div>
+    return `<div class="crow item" data-id="${e.id}">
+    <div class="body"><span class="dot" style="background:${c?.color || '#999'}"></span><span class="name">${esc(e.title || catName(c))}</span>
+    <small>${e.title ? esc(catName(c)) + ' · ' : ''}${fmtDate(e.date)}</small></div>
+    <b class="cprice">${fmtMoney(e.amount)}</b>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
   return `<h2>${t('moneyTitle')}</h2>
     <div class="month-nav"><button class="icon-btn" data-month="-1">${ICON.left}</button><b>${MONTHS[S.lang][m]} ${y}</b><button class="icon-btn" data-month="1">${ICON.right}</button></div>
     <div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('monthTotal')}</div><div class="total">${fmtMoney(total)}</div>${rows}</div>
-    ${list.length ? `<h3>${t('records')} · ${list.length}</h3>${list.map(item).join('')}` : `<div class="empty"><div class="big">💸</div>${t('emptyMoney')}</div>`}`;
+    ${list.length ? `<h3>${t('records')} · ${list.length}</h3>${clist(list, item)}` : `<div class="empty"><div class="big">💸</div>${t('emptyMoney')}</div>`}`;
 }
 
 /* ================= GROCERIES ================= */
@@ -930,33 +936,31 @@ function renderFoodList() {
     <div class="total">${fmtMoney(cheap)}</div>${whereHtml}${allHtml}</div>` : '';
   const card = p => {
     const pl = priceList(p), b = pl[0], worst = pl[pl.length - 1];
-    return `<div class="card item ${p.got ? 'done' : ''}" data-pid="${p.id}">
+    return `<div class="crow item ${p.got ? 'done' : ''}" data-pid="${p.id}">
       <button class="check ${p.got ? 'on' : ''}" data-got></button>
-      <div class="body"><div class="name"><span class="pc-ico">${pcatById(p.pc).emoji}</span>${esc(prodName(p))}</div>
-      <div class="meta">${b ? `<b style="color:var(--ink)">${fmtMoney(b.v * p.qty)}</b><span>· ${fmtMoney(b.v)} / ${unitName(p.unit)}</span>` : `<span class="chip">${t('noPrice')}</span>`}
-      ${pl.length > 1 && worst.v > b.v ? `<span class="chip low">${t('saveUpTo', fmtMoney((worst.v - b.v) * p.qty))}</span>` : ''}</div>
-      ${p.got ? '' : `<div class="qty"><button data-q="-1">−</button><button class="qv" data-qedit>${qtyLabel(p)}</button><button data-q="1">+</button></div>`}</div>
+      <div class="body"><div><span class="pc-ico">${pcatById(p.pc).emoji}</span><span class="name">${esc(prodName(p))}</span></div>
+      ${b ? `<small class="line"><b>${fmtMoney(b.v * p.qty)}</b>${p.qty === 1 ? '' : ` · ${fmtNum(b.v)}/${unitName(p.unit)}`}</small>` : ''}
+      ${pl.length > 1 && worst.v > b.v ? `<small class="good">${t('saveUpTo', fmtMoney((worst.v - b.v) * p.qty))}</small>` : ''}</div>
+      ${p.got ? `<small>${qtyLabel(p)}</small>` : `<div class="qty"><button data-q="-1">−</button><button class="qv" data-qedit>${qtyLabel(p)}</button><button data-q="1">+</button></div>`}
       <button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
   };
   return noStores + summary +
-    [...groups.entries()].map(([sid, arr]) => `<h3 class="store-h">${esc(storeById(sid).name)} · ${arr.length}</h3>${arr.map(card).join('')}`).join('') +
-    (nop.length ? `<h3>${t('noPrice')} · ${nop.length}</h3>${nop.map(card).join('')}` : '') +
-    (got.length ? `<h3>${t('inCart')} · ${got.length}</h3>${got.map(card).join('')}
+    [...groups.entries()].map(([sid, arr]) => `<h3 class="store-h">${esc(storeById(sid).name)} · ${arr.length}</h3>${clist(arr, card)}`).join('') +
+    (nop.length ? `<h3>${t('noPrice')} · ${nop.length}</h3>${clist(nop, card)}` : '') +
+    (got.length ? `<h3>${t('inCart')} · ${got.length}</h3>${clist(got, card)}
       <button class="btn green" style="width:100%;margin-top:4px" id="finishShop">${t('finishShop')}</button>` : '');
 }
 function renderFoodPrices() {
   const card = p => {
     const pl = priceList(p);
     const diff = pl.length > 1 ? pl[pl.length - 1].v - pl[0].v : 0;
-    return `<div class="card item" data-pid="${p.id}" data-pc="${pcatById(p.pc).id}" data-name="${esc(prodName(p).toLowerCase())}">
-      <div class="body"><div class="name">${esc(prodName(p))} <span class="unit">/ ${unitName(p.unit)}</span></div>
-      ${pl.length ? `<div class="prices">${pl.map((r, i) => `<div class="price-row ${i === 0 && diff > 0 ? 'best' : ''}"><span>${esc(r.s.name)}</span>
-        <span>${fmtMoney(r.v)}${p.pdates[r.s.id] ? `<small>${fmtDate(p.pdates[r.s.id])}</small>` : ''}</span></div>`).join('')}</div>` : `<div class="meta"><span class="chip">${t('noPrice')}</span></div>`}
-      ${diff > 0 ? `<div class="meta"><span class="chip low">${t('cheapestAt', esc(pl[0].s.name))}</span><span>${t('priceDiff', fmtMoney(diff))} (${Math.round(diff / pl[pl.length - 1].v * 100)}%)</span></div>` : ''}
-      ${(() => { const c = priceChanges(p)[0]; return c ? `<div class="meta">${trendChip(c.pct)}<span>${esc(c.s.name)} · ${fmtDate(c.d)}</span></div>` : ''; })()}
-      <div class="goal-actions"><button class="btn ghost small ${p.inList ? 'on' : ''}" data-tolist>${p.inList ? '✓ ' + t('inList') : '+ ' + t('toList')}</button>
-        ${pl.length ? `<button class="btn ghost small" data-hist>📈 ${t('chartBtn')}</button>` : ''}</div>
-      </div><div class="card-tools"><button class="icon-btn" data-pedit>${ICON.edit}</button><button class="icon-btn del" data-pdel>${ICON.del}</button></div></div>`;
+    const c = priceChanges(p)[0];
+    return `<div class="crow item" data-pid="${p.id}" data-pc="${pcatById(p.pc).id}" data-name="${esc(prodName(p).toLowerCase())}">
+      <div class="body"><span class="name">${esc(prodName(p))}</span> <span class="unit">/ ${unitName(p.unit)}</span> ${c ? trendChip(c.pct) : ''}
+      <div class="cprices">${pl.length ? pl.map((r, i) => `<span class="${i === 0 && diff > 0 ? 'good' : ''}">${esc(r.s.name)} <b>${fmtMoney(r.v)}</b></span>`).join('') : t('noPrice')}</div></div>
+      ${pl.length ? `<button class="icon-btn" data-hist title="${t('chartBtn')}" aria-label="${t('chartBtn')}">${ICON.chart}</button>` : ''}
+      <button class="icon-btn add ${p.inList ? 'on' : ''}" data-tolist title="${t(p.inList ? 'inList' : 'toList')}" aria-label="${t(p.inList ? 'inList' : 'toList')}">${p.inList ? ICON.ok : ICON.plus}</button>
+      <button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
   };
   return `<input class="input search" id="pSearch" placeholder="${t('search')}" value="${esc(pQuery)}" autocomplete="off">` +
     (S.stores.length ? '' : `<div class="card"><div class="hint" style="background:none;padding:0">${t('noStoresHint')}</div>
@@ -964,7 +968,7 @@ function renderFoodPrices() {
     `<div class="cat-chips">${[['all', '', t('allCats')], ...S.pcats.filter(c => S.products.some(p => pcatById(p.pc) === c)).map(c => [c.id, c.emoji, pcatName(c)])]
       .map(([id, e, n]) => `<button data-pcf="${id}" class="${pCat === id ? 'on' : ''}">${e ? e + ' ' : ''}${esc(n)}</button>`).join('')}</div>` +
     S.pcats.map(c => { const arr = S.products.filter(p => pcatById(p.pc) === c).sort(byName); return arr.length
-      ? `<div class="pgroup"><h3>${c.emoji} ${esc(pcatName(c))} · ${arr.length}</h3>${arr.map(card).join('')}</div>` : ''; }).join('') +
+      ? `<div class="pgroup"><h3>${c.emoji} ${esc(pcatName(c))} · ${arr.length}</h3>${clist(arr, card)}</div>` : ''; }).join('') +
     `<div id="pNone" class="card hidden"><div class="hint" style="background:none;padding:0" id="pNoneText"></div>
       <button class="btn" style="width:100%;margin-top:10px" id="pCreate"></button></div>`;
 }
@@ -989,13 +993,13 @@ function filterPrices() {
 }
 function renderFoodStores() {
   if (!S.stores.length) return empty('🏪', 'emptyStores');
-  return S.stores.map(s => {
+  return clist(S.stores, s => {
     const n = S.products.filter(p => +p.prices[s.id] > 0).length;
     const best = S.products.filter(p => { const pl = priceList(p); return pl.length > 1 && pl[0].s.id === s.id && pl[0].v < pl[pl.length - 1].v; }).length;
-    return `<div class="card item" data-sid="${s.id}"><div class="body"><div class="name">${esc(s.name)}</div>
-      <div class="meta"><span class="chip">${t('pricesCount', n)}</span>${best ? `<span class="chip low">${t('cheapestN', best)}</span>` : ''}</div></div>
+    return `<div class="crow item" data-sid="${s.id}"><div class="body"><span class="name">${esc(s.name)}</span>
+      <small>${t('pricesCount', n)}</small>${best ? ` <span class="chip low">${t('cheapestN', best)}</span>` : ''}</div>
       <button class="icon-btn" data-sedit>${ICON.edit}</button></div>`;
-  }).join('');
+  });
 }
 function foodClick(e) {
   const sg = e.target.closest('[data-seg]');
@@ -1207,8 +1211,8 @@ function renderFoodTrend() {
     <div class="card">${pRows.map(r => `<div class="cat-row" data-hp="${r.p.id}" style="cursor:pointer"><span>${esc(prodName(r.p))}
       <span class="chip high">↑ ${r.up}</span><span class="chip low">↓ ${r.down}</span></span><span>${r.sum ? trendChip(r.sum) : ''}</span></div>`).join('')}</div>
     <h3>${t('recentTitle')}</h3>
-    ${ch.slice(0, 15).map(c => `<div class="card item" data-hp="${c.p.id}" style="cursor:pointer"><div class="body"><div class="name">${esc(prodName(c.p))}</div>
-      <div class="meta"><span>${fmtDate(c.d)} · ${esc(c.s.name)}</span><span>${fmtMoney(c.from)} → <b style="color:var(--ink)">${fmtMoney(c.to)}</b></span>${trendChip(c.pct)}</div></div></div>`).join('')}`;
+    ${clist(ch.slice(0, 15), c => `<div class="crow item" data-hp="${c.p.id}" style="cursor:pointer"><div class="body"><span class="name">${esc(prodName(c.p))}</span>
+      <small>${fmtDate(c.d)} · ${esc(c.s.name)}</small><div class="cprices"><span>${fmtMoney(c.from)} → <b>${fmtMoney(c.to)}</b></span></div></div>${trendChip(c.pct)}</div>`)}`;
 }
 
 /* ================= SETTINGS ================= */
