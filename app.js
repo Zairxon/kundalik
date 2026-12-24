@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.5';
+const APP_VERSION = '1.3.6';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
