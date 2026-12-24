@@ -262,3 +262,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 /* drag & drop tasks */
 [data-grp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .card.dragging{position:relative;z-index:8;box-shadow:var(--pop-shadow);border-color:var(--accent);transition:box-shadow .15s;opacity:.96}
+/* compact checklist (planned purchases) */
+.clist{padding:2px 6px 2px 12px}
+.crow{align-items:center;gap:10px;padding:5px 0;min-height:42px}
+.crow+.crow{border-top:1px solid var(--line)}
+.crow .check{width:22px;height:22px;border-radius:7px;margin:0;position:relative}
+.crow .check::before{content:"";position:absolute;inset:-11px -8px -11px -13px}
+.crow .name{font-size:15px}
+.crow small{color:var(--muted);font-size:12px;white-space:nowrap}
+.crow .chip{padding:1px 7px;font-size:11px}
+.crow .cnote{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .cprice{font-size:14px;white-space:nowrap;flex:none}
+.crow.done .cprice{color:var(--muted);font-weight:600}

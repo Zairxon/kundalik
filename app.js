@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.2';
+const APP_VERSION = '1.3.3';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -650,22 +650,22 @@ function renderBuy() {
   const planned = S.buys.filter(b => !b.bought).sort((p, q) => PR_ORDER[p.priority] - PR_ORDER[q.priority]);
   const bought = S.buys.filter(b => b.bought);
   const total = planned.reduce((s, b) => s + (+b.price || 0), 0);
-  const card = b => {
+  // узкая строка-чеклист: точка категории, название, дата, цена; приоритет показываем только высокий
+  const row = b => {
     const c = catById(b.cat);
-    return `<div class="card item ${b.bought ? 'done' : ''}" data-id="${b.id}">
+    return `<div class="crow item ${b.bought ? 'done' : ''}" data-id="${b.id}">
     <button class="check ${b.bought ? 'on' : ''}" data-check></button>
-    <div class="body"><div class="name">${esc(b.title)}</div>
-    <div class="meta">${b.price ? `<b style="color:var(--ink)">${fmtMoney(b.price)}</b>` : ''}
-    <span class="chip"><span class="dot" style="background:${c?.color || '#999'};margin-right:2px"></span>${esc(catName(c))}</span>
-    <span class="chip ${b.priority}">${t(PR_LABEL[b.priority] || 'prMid')}</span>
-    ${b.date ? `<span class="chip">${fmtDate(b.date)}</span>` : ''}</div>
-    ${b.note ? `<div class="meta">${esc(b.note)}</div>` : ''}</div>
+    <div class="body"><span class="dot" title="${esc(catName(c))}" style="background:${c?.color || '#999'}"></span><span class="name">${esc(b.title)}</span>
+    ${!b.bought && b.priority === 'high' ? `<span class="chip high">${t('prHigh')}</span>` : ''}
+    ${b.date ? `<small>${fmtDate(b.date)}</small>` : ''}${b.note ? `<div class="cnote">${esc(b.note)}</div>` : ''}</div>
+    ${b.price ? `<b class="cprice">${fmtMoney(b.price)}</b>` : ''}
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
+  const list = a => `<div class="card clist">${a.map(row).join('')}</div>`;
   return `<h2>${t('buyTitle')}</h2>` + (S.buys.length ? `
     ${planned.length ? `<div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('buyTotal')}</div><div class="total">${fmtMoney(total)}</div></div>
-    <h3>${t('buyPlanned')} · ${planned.length}</h3>${planned.map(card).join('')}` : ''}
-    ${bought.length ? `<h3>${t('buyBought')} · ${bought.length}</h3>${bought.map(card).join('')}` : ''}` : empty('🛒', 'emptyBuy'));
+    <h3>${t('buyPlanned')} · ${planned.length}</h3>${list(planned)}` : ''}
+    ${bought.length ? `<h3>${t('buyBought')} · ${bought.length}</h3>${list(bought)}` : ''}` : empty('🛒', 'emptyBuy'));
 }
 
 /* ================= EXPENSES ================= */
