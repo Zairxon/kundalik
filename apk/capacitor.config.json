@@ -2,5 +2,11 @@
   "appId": "com.zairxon.kundalik",
   "appName": "Kundalik",
   "webDir": "www",
-  "backgroundColor": "#f6f2ea"
+  "backgroundColor": "#f6f2ea",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kundalik",
+      "iconColor": "#c2643b"
+    }
+  }
 }

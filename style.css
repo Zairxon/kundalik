@@ -301,3 +301,19 @@ h3{margin:14px 6px 6px}
 .crow .qty button:not(.qv){width:28px}
 .crow .qty .qv{min-width:46px;padding:0 2px}
 .crow .pc-ico{margin-right:4px}
+/* время, повторы, напоминания */
+.field.half{display:inline-block;width:calc(50% - 5px);vertical-align:top}
+.field.half.r{margin-left:10px}
+.field.half .picker{gap:6px}
+.field.half .picker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field.half .picker svg{flex:none}
+.cal-grid.tp{grid-template-columns:repeat(6,1fr)}
+.cal-grid.tp button{aspect-ratio:auto;padding:7px 0}
+.tp-l{font-size:12px;font-weight:600;color:var(--muted);margin:4px 2px}
+.crow .tm{font-size:13px;color:var(--accent);margin-right:6px}
+.crow.done .tm{color:var(--muted)}
+.rico{display:inline-block;margin-left:5px;vertical-align:-2px}
+.rico svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.bk-last{font-size:14.5px}
+.bk-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.note{color:var(--muted);font-size:13px;line-height:1.4;margin-top:4px}

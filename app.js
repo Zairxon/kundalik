@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.3.6';
+const APP_VERSION = '1.4.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -12,6 +12,46 @@ const LANGS = [
   ['en', 'English'],
 ];
 const T = {
+  fTime:        {ru:'Время', uzc:'Вақт', uzl:'Vaqt', en:'Time'},
+  hours:        {ru:'Часы', uzc:'Соат', uzl:'Soat', en:'Hours'},
+  minutes:      {ru:'Минуты', uzc:'Дақиқа', uzl:'Daqiqa', en:'Minutes'},
+  doneBtn2:     {ru:'Готово', uzc:'Тайёр', uzl:'Tayyor', en:'Done'},
+  fRemind:      {ru:'Напомнить', uzc:'Эслатиш', uzl:'Eslatish', en:'Remind me'},
+  rmNone:       {ru:'Не напоминать', uzc:'Эслатилмасин', uzl:'Eslatilmasin', en:'No reminder'},
+  rm0:          {ru:'В это время', uzc:'Шу вақтда', uzl:'Shu vaqtda', en:'At that time'},
+  rm10:         {ru:'За 10 минут', uzc:'10 дақиқа олдин', uzl:'10 daqiqa oldin', en:'10 minutes before'},
+  rm30:         {ru:'За 30 минут', uzc:'30 дақиқа олдин', uzl:'30 daqiqa oldin', en:'30 minutes before'},
+  rm60:         {ru:'За 1 час', uzc:'1 соат олдин', uzl:'1 soat oldin', en:'1 hour before'},
+  rm1440:       {ru:'За 1 день', uzc:'1 кун олдин', uzl:'1 kun oldin', en:'1 day before'},
+  fRepeat:      {ru:'Повторять', uzc:'Такрорлаш', uzl:'Takrorlash', en:'Repeat'},
+  rpNone:       {ru:'Не повторять', uzc:'Такрорланмасин', uzl:'Takrorlanmasin', en:'Does not repeat'},
+  rpDay:        {ru:'Каждый день', uzc:'Ҳар куни', uzl:'Har kuni', en:'Every day'},
+  rpWork:       {ru:'По будням (Пн–Пт)', uzc:'Иш кунлари (Ду–Жу)', uzl:'Ish kunlari (Du–Ju)', en:'Weekdays (Mon–Fri)'},
+  rpWeek:       {ru:'Каждую неделю', uzc:'Ҳар ҳафта', uzl:'Har hafta', en:'Every week'},
+  rpMonth:      {ru:'Каждый месяц', uzc:'Ҳар ой', uzl:'Har oy', en:'Every month'},
+  rpYear:       {ru:'Каждый год', uzc:'Ҳар йили', uzl:'Har yili', en:'Every year'},
+  errDate:      {ru:'Выберите дату', uzc:'Санани танланг', uzl:'Sanani tanlang', en:'Choose a date'},
+  remindNoTime: {ru:'Если время не выбрано, напомним в 09:00', uzc:'Вақт танланмаса, соат 09:00 да эслатамиз', uzl:'Vaqt tanlanmasa, soat 09:00 da eslatamiz', en:'If no time is set, we remind you at 09:00'},
+  tNextRepeat:  {ru:'«%s»: следующий раз %n', uzc:'«%s»: кейинги сафар %n', uzl:'«%s»: keyingi safar %n', en:'“%s”: next time %n'},
+  tRemindPast:  {ru:'«%s» сохранено, но время напоминания уже прошло', uzc:'«%s» сақланди, лекин эслатма вақти ўтиб кетган', uzl:"«%s» saqlandi, lekin eslatma vaqti o'tib ketgan", en:'“%s” saved, but the reminder time has already passed'},
+  tRemindOff:   {ru:'Уведомления запрещены. Разрешите их в настройках телефона', uzc:'Билдиришномалар тақиқланган. Телефон созламаларида рухсат беринг', uzl:'Bildirishnomalar taqiqlangan. Telefon sozlamalarida ruxsat bering', en:'Notifications are blocked. Allow them in the phone settings'},
+  delRepeat:    {ru:'Повторы тоже прекратятся.', uzc:'Такрорлашлар ҳам тўхтайди.', uzl:"Takrorlashlar ham to'xtaydi.", en:'It will also stop repeating.'},
+  reminders:    {ru:'Напоминания', uzc:'Эслатмалар', uzl:'Eslatmalar', en:'Reminders'},
+  rmOn:         {ru:'Включены', uzc:'Ёқилган', uzl:'Yoqilgan', en:'On'},
+  rmOff:        {ru:'Выключены', uzc:'Ўчирилган', uzl:"O'chirilgan", en:'Off'},
+  rmEnable:     {ru:'Включить', uzc:'Ёқиш', uzl:'Yoqish', en:'Turn on'},
+  rmTest:       {ru:'Проверить', uzc:'Текшириш', uzl:'Tekshirish', en:'Test'},
+  rmTestSent:   {ru:'Пробное напоминание придёт через 5 секунд', uzc:'Синов эслатмаси 5 сониядан кейин келади', uzl:'Sinov eslatmasi 5 soniyadan keyin keladi', en:'A test reminder will arrive in 5 seconds'},
+  rmTestBody:   {ru:'Напоминания работают', uzc:'Эслатмалар ишлаяпти', uzl:'Eslatmalar ishlayapti', en:'Reminders are working'},
+  rmPlanned:    {ru:'Ближайшее: %s', uzc:'Энг яқини: %s', uzl:'Eng yaqini: %s', en:'Next: %s'},
+  rmWebHint:    {ru:'На сайте напоминания приходят, только пока ежедневник открыт. В приложении для Android они приходят всегда.', uzc:'Сайтда эслатмалар фақат кундалик очиқ турганда келади. Android иловасида эса доим келади.', uzl:"Saytda eslatmalar faqat kundalik ochiq turganda keladi. Android ilovasida esa doim keladi.", en:'On the website, reminders arrive only while the planner is open. In the Android app they always arrive.'},
+  bkAuto:       {ru:'Копия сама сохраняется раз в день в папку «Documents/Kundalik» на телефоне.', uzc:'Нусха ҳар куни ўзи телефондаги «Documents/Kundalik» папкасига сақланади.', uzl:"Nusxa har kuni o'zi telefondagi «Documents/Kundalik» papkasiga saqlanadi.", en:'A copy is saved once a day to the “Documents/Kundalik” folder on the phone.'},
+  bkSendHint:   {ru:'На случай потери телефона иногда отправляйте копию себе, например в Telegram.', uzc:"Телефон йўқолиб қолса деб, баъзан нусхани ўзингизга юборинг, масалан Telegram'га.", uzl:"Telefon yo'qolib qolsa deb, ba'zan nusxani o'zingizga yuboring, masalan Telegram'ga.", en:'In case you lose the phone, send yourself a copy now and then, for example in Telegram.'},
+  bkLast:       {ru:'Последняя копия: %s', uzc:'Охирги нусха: %s', uzl:'Oxirgi nusxa: %s', en:'Last copy: %s'},
+  bkNever:      {ru:'Копии ещё нет', uzc:'Нусха ҳали йўқ', uzl:"Nusxa hali yo'q", en:'No copy yet'},
+  bkFail:       {ru:'Не удалось сохранить копию', uzc:'Нусхани сақлаб бўлмади', uzl:"Nusxani saqlab bo'lmadi", en:'Could not save the copy'},
+  bkSend:       {ru:'Отправить копию', uzc:'Нусхани юбориш', uzl:'Nusxani yuborish', en:'Send a copy'},
+  bkRestore:    {ru:'Восстановить из копии', uzc:'Нусхадан тиклаш', uzl:'Nusxadan tiklash', en:'Restore from a copy'},
   tabGoals:     {ru:'Цели', uzc:'Мақсадлар', uzl:'Maqsadlar', en:'Goals'},
   tabTasks:     {ru:'Задачи', uzc:'Вазифалар', uzl:'Vazifalar', en:'Tasks'},
   tabBuy:       {ru:'Покупки', uzc:'Харидлар', uzl:'Xaridlar', en:'Purchases'},
@@ -331,7 +371,7 @@ function normalize() {
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch { S = freshState(); }
 normalize();
-const persist = () => localStorage.setItem(KEY, JSON.stringify(S));
+const persist = () => { localStorage.setItem(KEY, JSON.stringify(S)); afterPersist(); };
 let tab = localStorage.getItem(KEY + '.tab') || 'tasks';
 let monthCursor = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
 
@@ -355,6 +395,9 @@ const ICON = {
   ok: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   chart: '<svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 0112-4l2 2M19 13a7 7 0 01-12 4l-2-2M19 4v5h-5M5 20v-5h5"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
   cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
@@ -439,9 +482,32 @@ function calendar(anchor, value, onPick) {
   draw(); placePopup(cal, anchor);
 }
 
+// выбор времени: часы и минуты кнопками
+function timePicker(anchor, value, onPick) {
+  closePopups();
+  let [h, m] = value ? value.split(':') : ['', ''];
+  const el = document.createElement('div'); el.className = 'cal timep';
+  const cell = (v, k, cur) => `<button data-${k}="${v}" class="${v === cur ? 'sel' : ''}">${v}</button>`;
+  const draw = () => {
+    el.innerHTML = `<div class="tp-l">${t('hours')}</div><div class="cal-grid tp">${[...Array(24)].map((_, i) => cell(pad(i), 'h', h)).join('')}</div>
+      <div class="tp-l">${t('minutes')}</div><div class="cal-grid tp">${[...Array(12)].map((_, i) => cell(pad(i * 5), 'm', m)).join('')}</div>
+      <div class="cal-foot"><button data-x="clear">${t('clear')}</button><button data-x="ok">${t('doneBtn2')}</button></div>`;
+  };
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.x === 'clear') { el.remove(); onPick(''); return; }
+    if (b.dataset.x === 'ok') { el.remove(); return; }
+    if (b.dataset.h) { h = b.dataset.h; m = m || '00'; }
+    if (b.dataset.m) { m = b.dataset.m; h = h || '09'; }
+    onPick(h + ':' + m); draw();
+    if (b.dataset.m) el.remove();
+  };
+  draw(); placePopup(el, anchor);
+}
+
 /* ================= FORM ================= */
 // fields: {key, type: text|textarea|date|select|priority|amount|range, label, value, options, required}
-function openForm({ title, fields, onSave, onDelete, onCancel }) {
+function openForm({ title, fields, onSave, onDelete, onCancel, onChange, check }) {
   const vals = {}; fields.forEach(f => vals[f.key] = f.type === 'list' ? [...(f.value && f.value.length ? f.value : [''])] : f.value ?? (f.type === 'priority' ? 'mid' : f.type === 'range' ? 0 : ''));
   const prOpts = [['low', 'prLow'], ['mid', 'prMid'], ['high', 'prHigh']];
   const fieldHtml = f => {
@@ -449,6 +515,7 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
     switch (f.type) {
       case 'textarea': return `${lab}<textarea class="input" data-k="${f.key}">${esc(vals[f.key])}</textarea>`;
       case 'date': return `${lab}<button type="button" class="input picker" data-k="${f.key}" data-pick="date"></button>`;
+      case 'time': return `${lab}<button type="button" class="input picker" data-k="${f.key}" data-pick="time"></button>`;
       case 'select': return `${lab}<button type="button" class="input picker" data-k="${f.key}" data-pick="select"></button>`;
       case 'priority': return `${lab}<div class="chips-pick" data-k="${f.key}">${prOpts.map(([v, k]) => `<button type="button" data-v="${v}">${t(k)}</button>`).join('')}</div>`;
       case 'amount': return `${lab}<input class="input" inputmode="numeric" data-k="${f.key}" placeholder="0" value="${vals[f.key] ? fmtNum(vals[f.key]) : ''}">`;
@@ -460,12 +527,13 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
       default: return `${lab}<input class="input" data-k="${f.key}" value="${esc(vals[f.key])}">`;
     }
   };
-  sheet(`<h4>${esc(title)}</h4>${fields.map(f => `<div class="field" data-f="${f.key}">${fieldHtml(f)}<div class="err hidden"></div></div>`).join('')}
+  sheet(`<h4>${esc(title)}</h4>${fields.map(f => `<div class="field ${f.half ? 'half ' + f.half : ''}" data-f="${f.key}">${fieldHtml(f)}<div class="err hidden"></div></div>`).join('')}
     <div class="actions">${onDelete ? `<button class="btn ghost" data-a="del" style="flex:0;color:var(--red)">${t('del')}</button>` : ''}
     <button class="btn ghost" data-a="cancel">${t('cancel')}</button><button class="btn" data-a="save">${t('save')}</button></div>`, (el, close) => {
     const refresh = () => fields.forEach(f => {
       const node = el.querySelector(`[data-k="${f.key}"]`);
       if (f.type === 'date') node.innerHTML = vals[f.key] ? `<span>${fmtDate(vals[f.key])}</span>${ICON.cal}` : `<span class="ph">${t('choose')}</span>${ICON.cal}`;
+      if (f.type === 'time') node.innerHTML = vals[f.key] ? `<span>${vals[f.key]}</span>${ICON.clock}` : `<span class="ph">${t('choose')}</span>${ICON.clock}`;
       if (f.type === 'select') { const o = f.options.find(o => o.value === vals[f.key]); node.innerHTML = o ? `<span>${o.color ? `<span class="dot" style="background:${o.color}"></span>` : ''}${esc(o.label)}</span>${ICON.down}` : `<span class="ph">${t('choose')}</span>${ICON.down}`; }
       if (f.type === 'priority' || f.type === 'choice') node.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === vals[f.key]));
     });
@@ -476,8 +544,10 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
       const p = e.target.closest('[data-pick]');
       if (p) {
         const f = fields.find(f => f.key === p.dataset.k);
-        if (p.dataset.pick === 'date') calendar(p, vals[f.key], v => { vals[f.key] = v; refresh(); });
-        else dropdown(p, f.options, vals[f.key], v => { vals[f.key] = v; refresh(); });
+        const set = v => { vals[f.key] = v; onChange && onChange(vals, f.key); refresh(); };
+        if (p.dataset.pick === 'date') calendar(p, vals[f.key], set);
+        else if (p.dataset.pick === 'time') timePicker(p, vals[f.key], set);
+        else dropdown(p, f.options, vals[f.key], set);
       }
       const chip = e.target.closest('.chips-pick button');
       if (chip) { vals[chip.parentElement.dataset.k] = chip.dataset.v; refresh(); }
@@ -516,12 +586,14 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
     if (onDelete) el.querySelector('[data-a=del]').onclick = async () => { close(); await onDelete(); };
     el.querySelector('[data-a=save]').onclick = () => {
       let ok = true;
+      const extra = check ? check(vals) : {};
       fields.forEach(f => {
         const box = el.querySelector(`[data-f="${f.key}"] .err`);
         let msg = '';
         if (f.required && f.type === 'amount' && !(vals[f.key] > 0)) msg = t('errAmount');
         else if (f.required && f.type === 'list' && !vals[f.key].some(x => x.trim())) msg = t('errName');
         else if (f.required && f.type !== 'list' && !String(vals[f.key]).trim()) msg = f.type === 'select' ? t('choose') : t('errName');
+        msg = msg || extra[f.key] || '';
         box.textContent = msg; box.classList.toggle('hidden', !msg);
         if (msg) ok = false;
       });
@@ -533,6 +605,152 @@ function openForm({ title, fields, onSave, onDelete, onCancel }) {
   }, onCancel);
 }
 const fmtNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/* ================= ПОВТОРЫ И НАПОМИНАНИЯ ================= */
+const REPEATS = [['', 'rpNone'], ['day', 'rpDay'], ['work', 'rpWork'], ['week', 'rpWeek'], ['month', 'rpMonth'], ['year', 'rpYear']];
+const REMINDS = [['', 'rmNone'], ['0', 'rm0'], ['10', 'rm10'], ['30', 'rm30'], ['60', 'rm60'], ['1440', 'rm1440']];
+const opts = a => a.map(([value, k]) => ({ value, label: t(k) }));
+// поля «Время / Напомнить / Повторять» — общие для задач и покупок
+const planFields = x => [
+  { key: 'time', type: 'time', label: t('fTime'), value: x?.time, half: 'r' },
+  { key: 'remind', type: 'select', label: t('fRemind'), value: x?.remind || '', options: opts(REMINDS), half: 'l' },
+  { key: 'repeat', type: 'select', label: t('fRepeat'), value: x?.repeat || '', options: opts(REPEATS), half: 'r' },
+];
+const planHooks = {
+  onChange: (v, key) => { if (key === 'time' && v.time && !v.remind) v.remind = '0'; },
+  check: v => (v.time || v.remind || v.repeat) && !v.date ? { date: t('errDate') } : {},
+};
+// следующая дата; dom — исходное число месяца (31-е не «сползает» на 28-е)
+function nextDate(date, rep, dom) {
+  const [y, m, d] = date.split('-').map(Number);
+  if (rep === 'month' || rep === 'year') {
+    const ty = rep === 'year' ? y + 1 : m === 12 ? y + 1 : y, tm = rep === 'year' ? m : m === 12 ? 1 : m + 1;
+    return `${ty}-${pad(tm)}-${pad(Math.min(dom || d, new Date(ty, tm, 0).getDate()))}`;
+  }
+  let n = iso(new Date(y, m - 1, d + (rep === 'week' ? 7 : 1)));
+  if (rep === 'work') while ([0, 6].includes(new Date(n + 'T00:00').getDay())) n = nextDate(n, 'day');
+  return n;
+}
+// запомнить исходное число месяца, когда пользователь задал дату
+function setDom(x, oldDate) { if (!x.repeat) delete x.dom; else if (!x.dom || x.date !== oldDate) x.dom = +x.date.slice(8); }
+// выполнено повторяющееся: создаём следующий раз; возвращает его дату
+function spawnNext(coll, x, flag) {
+  if (!x.repeat || !x.date) return '';
+  let d = x.date; const td = todayIso();
+  do d = nextDate(d, x.repeat, x.dom); while (d < td);
+  const { ord, nextId, doneAt, ...copy } = x;
+  const n = { ...copy, id: uid(), date: d, [flag]: false };
+  S[coll].unshift(n); x.nextId = n.id; x.repeat = '';
+  return d;
+}
+// отметку сняли: убираем созданный следующий раз и возвращаем повтор
+function unspawn(coll, x, flag) {
+  const n = x.nextId && S[coll].find(i => i.id === x.nextId && !i[flag]);
+  if (n) { x.repeat = n.repeat; x.dom = n.dom; S[coll] = S[coll].filter(i => i !== n); }
+  delete x.nextId;
+}
+const planMarks = x => `${x.repeat ? `<span class="rico" title="${t(REPEATS.find(r => r[0] === x.repeat)?.[1] || 'fRepeat')}">${ICON.repeat}</span>` : ''}${x.remind ? `<span class="rico" title="${t('fRemind')}">${ICON.bell}</span>` : ''}`;
+const remindAt = (x, date) => new Date(date + 'T' + (x.time || '09:00') + ':00').getTime() - (+x.remind) * 60000;
+const strId = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h & 0x7fffffff) || 1; };
+const TEST_ID = 2147483000;
+// все будущие напоминания, ближайшие первыми
+function reminders(from = Date.now()) {
+  const out = [];
+  [['tasks', 'done', 'tasks'], ['buys', 'bought', 'buy']].forEach(([coll, flag, tabId]) => S[coll].forEach(x => {
+    if (x[flag] || !x.remind || !x.date) return;
+    let d = x.date;
+    for (let i = 0; i < (x.repeat ? 400 : 1) && out.filter(r => r.src === x.id).length < 14; i++) {
+      const at = remindAt(x, d);
+      if (at > from) out.push({ id: strId(x.id + d), src: x.id, at, tab: tabId, title: x.title, body: [fmtDate(d), x.time, x.price ? fmtMoney(x.price) : ''].filter(Boolean).join(' · ') });
+      if (x.repeat) d = nextDate(d, x.repeat, x.dom);
+    }
+  }));
+  return out.sort((a, b) => a.at - b.at).slice(0, 100);
+}
+const LN = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+let notifPerm = 'prompt', remindSig = null, remindJob = Promise.resolve(), remindTm = 0;
+async function readPerm() {
+  try { notifPerm = LN ? (await LN.checkPermissions()).display : 'Notification' in window ? Notification.permission : 'denied'; } catch { notifPerm = 'denied'; }
+  return notifPerm;
+}
+async function askPerm() {
+  if (await readPerm() !== 'granted') {
+    try { notifPerm = LN ? (await LN.requestPermissions()).display : 'Notification' in window ? await Notification.requestPermission() : 'denied'; } catch { /* остаётся прежнее */ }
+  }
+  if (notifPerm !== 'granted') toast(t('tRemindOff'));
+  remindSig = null; syncReminders(); if (tab === 'settings') render();
+  return notifPerm === 'granted';
+}
+const toNative = r => ({ id: r.id, title: r.title, body: r.body, channelId: 'remind', smallIcon: 'ic_stat_kundalik', extra: { tab: r.tab }, schedule: { at: new Date(r.at), allowWhileIdle: true } });
+function syncReminders() {
+  if (!LN) return;
+  remindJob = remindJob.then(async () => {
+    const list = reminders(), sig = JSON.stringify([S.lang, list]);
+    if (sig === remindSig || await readPerm() !== 'granted') return;
+    await LN.createChannel({ id: 'remind', name: t('reminders'), importance: 4, visibility: 1, vibration: true });
+    const old = (await LN.getPending()).notifications.filter(n => n.id !== TEST_ID);
+    if (old.length) await LN.cancel({ notifications: old.map(n => ({ id: n.id })) });
+    if (list.length) await LN.schedule({ notifications: list.map(toNative) });
+    remindSig = sig;
+  }).catch(e => console.warn('reminders', e));
+}
+function afterPersist() { clearTimeout(remindTm); remindTm = setTimeout(syncReminders, 400); }
+// после сохранения формы: спросить разрешение или предупредить, что время прошло
+function afterPlan(x) {
+  if (!x.remind || x.done || x.bought) return;
+  if (!x.repeat && remindAt(x, x.date) <= Date.now()) toast(t('tRemindPast', x.title));
+  else askPerm();
+}
+async function testReminder() {
+  if (!await askPerm()) return;
+  const r = { id: TEST_ID, at: Date.now() + 5000, tab: 'settings', title: 'Kundalik', body: t('rmTestBody') };
+  toast(t('rmTestSent'));
+  if (LN) { await remindJob; await LN.createChannel({ id: 'remind', name: t('reminders'), importance: 4, visibility: 1, vibration: true }); await LN.schedule({ notifications: [toNative(r)] }); }
+  else setTimeout(() => webNotify(r), 5000);
+}
+function webNotify(r) {
+  toast(r.title + ' · ' + r.body);
+  if (notifPerm !== 'granted') return;
+  const o = { body: r.body, icon: 'icon.svg', tag: 'k' + r.id };
+  if (swReg) swReg.showNotification(r.title, o).catch(() => {}); else try { new Notification(r.title, o); } catch { /* только через service worker */ }
+}
+
+/* ================= РЕЗЕРВНАЯ КОПИЯ ================= */
+const FS = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+const backupText = () => JSON.stringify({ app: 'kundalik', version: APP_VERSION, saved: new Date().toISOString(), data: S }, null, 2);
+const lastBackup = () => localStorage.getItem(KEY + '.bkDate') || '';
+const hasData = () => ['goals', 'tasks', 'buys', 'expenses', 'stores'].some(k => (S[k] || []).length);
+// раз в день — файл в Documents/Kundalik; храним 7 последних своих файлов
+async function autoBackup(force) {
+  if (!FS || !hasData() || (!force && lastBackup().slice(0, 10) === todayIso())) return;
+  let inst = localStorage.getItem(KEY + '.inst'); // после переустановки старые файлы чужие, поэтому имя своё
+  if (!inst) { inst = Math.random().toString(36).slice(2, 6); localStorage.setItem(KEY + '.inst', inst); }
+  const path = `Kundalik/kundalik-${todayIso()}-${inst}.json`;
+  try {
+    await FS.writeFile({ path, data: backupText(), directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+    const now = new Date(); localStorage.setItem(KEY + '.bkDate', `${iso(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}`);
+    localStorage.removeItem(KEY + '.bkErr');
+    const files = [...new Set([...JSON.parse(localStorage.getItem(KEY + '.bkFiles') || '[]'), path])];
+    while (files.length > 7) await FS.deleteFile({ path: files.shift(), directory: 'DOCUMENTS' }).catch(() => {});
+    localStorage.setItem(KEY + '.bkFiles', JSON.stringify(files));
+  } catch (e) { console.warn('backup', e); localStorage.setItem(KEY + '.bkErr', '1'); }
+  if (tab === 'settings' && !$('#layer').children.length) render();
+}
+async function exportBackup() {
+  const name = `kundalik-${todayIso()}.json`;
+  if (FS) {
+    try {
+      const { uri } = await FS.writeFile({ path: name, data: backupText(), directory: 'CACHE', encoding: 'utf8' });
+      await window.Capacitor.Plugins.Share.share({ title: name, files: [uri] });
+    } catch (e) { if (!/cancel/i.test(e?.message || '')) toast(t('bkFail')); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const now = new Date(); localStorage.setItem(KEY + '.bkDate', `${iso(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}`);
+  render(); toast(t('exportOk'));
+}
+const bkLabel = () => { const [d, h] = lastBackup().split(' '); return localStorage.getItem(KEY + '.bkErr') ? t('bkFail') : d ? t('bkLast', fmtDate(d) + ' ' + h) : t('bkNever'); };
 
 /* ================= GOALS ================= */
 function goalForm(g) {
@@ -580,19 +798,23 @@ function taskForm(x, preDate) {
     fields: [
       x ? { key: 'title', type: 'text', label: t('fName'), value: x.title, required: true }
         : { key: 'titles', type: 'list', label: t('fTasks'), required: true, addLabel: t('addMoreTask'), placeholder: t('taskPh') },
-      { key: 'date', type: 'date', label: t('fDate'), value: x ? x.date : (preDate ?? todayIso()) },
+      { key: 'date', type: 'date', label: t('fDate'), value: x ? x.date : (preDate ?? todayIso()), half: 'l' },
+      ...planFields(x),
+      { key: 'rh', type: 'hint', label: t('remindNoTime') },
       { key: 'priority', type: 'priority', label: t('fPriority'), value: x?.priority },
       { key: 'note', type: 'textarea', label: t('fNote'), value: x?.note },
     ],
+    ...planHooks,
     onSave: v => {
-      if (x) { Object.assign(x, v); toast(t('tSavedTask', v.title)); }
+      delete v.rh; let first = x; const oldDate = x?.date;
+      if (x) { Object.assign(x, v); setDom(x, oldDate); if (x.done) spawnNext('tasks', x, 'done'); toast(t('tSavedTask', v.title)); }
       else {
         const titles = v.titles.map(s => s.trim()).filter(Boolean);
         const { titles: _, ...rest } = v;
-        titles.slice().reverse().forEach(title => S.tasks.unshift({ id: uid(), done: false, ...rest, title }));
+        titles.slice().reverse().forEach(title => { first = { id: uid(), done: false, ...rest, title }; setDom(first); S.tasks.unshift(first); });
         toast(titles.length > 1 ? t('tSavedTasks', titles.length, v.date ? fmtDate(v.date) : t('noDateShort')) : t('tSavedTask', titles[0]));
       }
-      persist(); render();
+      persist(); render(); afterPlan(first);
     },
     onDelete: x && (() => delItem('tasks', x)),
   });
@@ -602,7 +824,7 @@ const PR_LABEL = { high: 'prHigh', mid: 'prMid', low: 'prLow' };
 function renderTasks() {
   const td = todayIso();
   // порядок внутри дня: сначала расставленные вручную (ord), потом остальные по приоритету
-  const oKey = x => x.ord != null ? x.ord : 1e9 + PR_ORDER[x.priority];
+  const oKey = x => x.ord != null ? x.ord : x.time ? 1e8 + +x.time.replace(':', '') : 1e9 + PR_ORDER[x.priority];
   const sort = a => a.sort((p, q) => (p.date || '9').localeCompare(q.date || '9') || oKey(p) - oKey(q));
   const open = S.tasks.filter(x => !x.done);
   // как в ежедневнике: каждый будущий день — отдельный блок
@@ -618,7 +840,7 @@ function renderTasks() {
   ];
   const card = (x, showDate, gi) => `<div class="crow item ${x.done ? 'done' : ''}" data-id="${x.id}"${gi != null ? ` data-grp="${gi}"` : ''}>
     <button class="check ${x.done ? 'on' : ''}" data-check></button>
-    <div class="body"><span class="name">${esc(x.title)}</span>
+    <div class="body">${x.time ? `<b class="tm">${x.time}</b>` : ''}<span class="name">${esc(x.title)}</span>${planMarks(x)}
     ${!x.done && x.priority === 'high' ? `<span class="chip high">${t('prHigh')}</span>` : ''}
     ${x.date && showDate ? `<small class="${!x.done && x.date < td ? 'late' : ''}">${fmtDate(x.date)}</small>` : ''}
     ${x.note ? `<div class="cnote">${esc(x.note)}</div>` : ''}</div>
@@ -639,25 +861,32 @@ function buyForm(b) {
       { key: 'price', type: 'amount', label: t('fPrice'), value: b?.price },
       { key: 'cat', type: 'select', label: t('fCategory'), value: b?.cat || 'other', options: catOptions() },
       { key: 'priority', type: 'priority', label: t('fPriority'), value: b?.priority },
-      { key: 'date', type: 'date', label: t('fDeadline'), value: b?.date },
+      { key: 'date', type: 'date', label: t('fDeadline'), value: b?.date, half: 'l' },
+      ...planFields(b),
+      { key: 'rh', type: 'hint', label: t('remindNoTime') },
       { key: 'note', type: 'textarea', label: t('fNote'), value: b?.note },
     ],
+    ...planHooks,
     onSave: v => {
-      if (b) Object.assign(b, v); else S.buys.unshift({ id: uid(), bought: false, ...v });
-      toast(t('tSavedBuy', v.title)); persist(); render();
+      delete v.rh; const oldDate = b?.date, item = b || { id: uid(), bought: false };
+      Object.assign(item, v); setDom(item, oldDate); if (!b) S.buys.unshift(item);
+      const next = item.bought ? spawnNext('buys', item, 'bought') : '';
+      toast(next ? t('tNextRepeat', v.title, fmtDate(next)) : t('tSavedBuy', v.title)); persist(); render(); afterPlan(item);
     },
     onDelete: b && (() => delItem('buys', b)),
   });
 }
 async function toggleBought(b) {
-  b.bought = !b.bought; persist(); render();
+  b.bought = !b.bought;
+  const next = b.bought ? spawnNext('buys', b, 'bought') : (unspawn('buys', b, 'bought'), '');
+  persist(); render();
   if (!b.bought) return;
-  toast(t('tBought', b.title));
+  toast(next ? t('tNextRepeat', b.title, fmtDate(next)) : t('tBought', b.title));
   const yes = await confirmBox({ title: t('askExpTitle'), msg: t('askExp', b.title), ok: t('addExp'), okClass: 'green', cancel: t('skip') });
   if (yes) expenseForm(null, { title: b.title, amount: b.price, cat: b.cat, date: todayIso() });
 }
 function renderBuy() {
-  const planned = S.buys.filter(b => !b.bought).sort((p, q) => PR_ORDER[p.priority] - PR_ORDER[q.priority]);
+  const planned = S.buys.filter(b => !b.bought).sort((p, q) => PR_ORDER[p.priority] - PR_ORDER[q.priority] || (p.date || '9').localeCompare(q.date || '9'));
   const bought = S.buys.filter(b => b.bought);
   const total = planned.reduce((s, b) => s + (+b.price || 0), 0);
   // узкая строка-чеклист: точка категории, название, дата, цена; приоритет показываем только высокий
@@ -665,9 +894,9 @@ function renderBuy() {
     const c = catById(b.cat);
     return `<div class="crow item ${b.bought ? 'done' : ''}" data-id="${b.id}">
     <button class="check ${b.bought ? 'on' : ''}" data-check></button>
-    <div class="body"><span class="dot" title="${esc(catName(c))}" style="background:${c?.color || '#999'}"></span><span class="name">${esc(b.title)}</span>
+    <div class="body"><span class="dot" title="${esc(catName(c))}" style="background:${c?.color || '#999'}"></span><span class="name">${esc(b.title)}</span>${planMarks(b)}
     ${!b.bought && b.priority === 'high' ? `<span class="chip high">${t('prHigh')}</span>` : ''}
-    ${b.date ? `<small>${fmtDate(b.date)}</small>` : ''}${b.note ? `<div class="cnote">${esc(b.note)}</div>` : ''}</div>
+    ${b.date ? `<small class="${!b.bought && b.date < todayIso() ? 'late' : ''}">${fmtDate(b.date)}${b.time ? ' ' + b.time : ''}</small>` : ''}${b.note ? `<div class="cnote">${esc(b.note)}</div>` : ''}</div>
     ${b.price ? `<b class="cprice">${fmtMoney(b.price)}</b>` : ''}
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
@@ -1219,9 +1448,18 @@ function renderFoodTrend() {
 function renderSettings() {
   const cats = S.cats.map(c => `<div class="set-row" data-cat="${c.id}"><span><span class="dot" style="background:${c.color}"></span>${esc(catName(c))}</span>
     ${c.id === 'other' ? '' : `<button class="icon-btn" data-delcat>${ICON.del}</button>`}</div>`).join('');
+  const nextRm = reminders()[0];
   return `<h2>${t('tabSettings')}</h2>
     <div class="card"><div class="field" style="margin:0"><label>${t('language')}</label>
       <button class="input picker" id="langPick"><span>${LANGS.find(l => l[0] === S.lang)[1]}</span>${ICON.down}</button></div></div>
+    <h3>${t('reminders')}</h3>
+    <div class="card"><div class="set-row"><span>${t(notifPerm === 'granted' ? 'rmOn' : 'rmOff')}${nextRm ? `<div class="note">${esc(t('rmPlanned', nextRm.title))} · ${new Date(nextRm.at).toTimeString().slice(0, 5)}, ${fmtDate(iso(new Date(nextRm.at)))}</div>` : ''}</span>
+      ${notifPerm === 'granted' ? `<button class="btn ghost small" id="rmTest">${t('rmTest')}</button>` : `<button class="btn small" id="rmAsk">${t('rmEnable')}</button>`}</div>
+      ${LN ? '' : `<div class="note">${t('rmWebHint')}</div>`}</div>
+    <h3>${t('backup')}</h3>
+    <div class="card"><b class="bk-last">${bkLabel()}</b><div class="note">${FS ? t('bkAuto') + ' ' : ''}${t('bkSendHint')}</div>
+      <div class="bk-btns"><button class="btn small" id="exportBtn">${t(FS ? 'bkSend' : 'exportBtn')}</button>
+      <button class="btn ghost small" id="importBtn">${t('bkRestore')}</button></div><input type="file" id="importFile" accept=".json,application/json" hidden></div>
     <h3>${t('theme')}</h3>
     <div class="card themes">${THEMES.map(([id, bg, card, acc, names]) => `<button data-theme-pick="${id}" class="${S.theme === id ? 'on' : ''}">
       <span class="sw" style="background:${bg}"><i style="background:${card}"></i><b style="background:${acc}"></b></span><span>${names[S.lang]}</span></button>`).join('')}</div>
@@ -1231,9 +1469,6 @@ function renderSettings() {
     <div class="card">${S.pcats.map(c => `<div class="set-row" data-pcat="${c.id}"><span>${c.emoji}&nbsp; ${esc(pcatName(c))} <span class="chip">${S.products.filter(p => pcatById(p.pc) === c).length}</span></span>
       ${c.id === 'other' ? '' : `<button class="icon-btn" data-delpcat>${ICON.del}</button>`}</div>`).join('')}
       <div style="margin-top:10px"><button class="btn ghost small" id="addPCat">+ ${t('newPCat')}</button></div></div>
-    <h3>${t('backup')}</h3>
-    <div class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost small" id="exportBtn">${t('exportBtn')}</button>
-      <button class="btn ghost small" id="importBtn">${t('importBtn')}</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
     <div class="card set-row" style="padding:14px"><span>${t('version')} <b>${APP_VERSION}</b></span><button class="btn ghost small" id="checkUpd">${t('checkUpdate')}</button></div>
     ${NATIVE ? '' : `<div class="card"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${APK_URL}">${t('downloadApk')}</a></div>`}
     <div class="ver">Kundalik · ${t('version')} ${APP_VERSION}</div>`;
@@ -1243,7 +1478,7 @@ function renderSettings() {
 const empty = (ico, key) => `<div class="empty"><div class="big">${ico}</div>${t(key)}</div>`;
 async function delItem(coll, item, label) {
   const name = label || item.title;
-  const yes = await confirmBox({ title: t('confirmTitle'), msg: t('confirmDel', name), ok: t('del') });
+  const yes = await confirmBox({ title: t('confirmTitle'), msg: t('confirmDel', name) + (item.repeat ? ' ' + t('delRepeat') : ''), ok: t('del') });
   if (!yes) return;
   S[coll] = S[coll].filter(i => i.id !== item.id); persist(); render(); toast(t('tDeleted', name));
 }
@@ -1333,7 +1568,11 @@ $('#view').addEventListener('click', async e => {
   const addDay = e.target.closest('[data-addday]');
   if (addDay) return taskForm(null, addDay.dataset.addday);
   if (e.target.closest('[data-check]') && item) {
-    if (tab === 'tasks') { item.done = !item.done; persist(); render(); if (item.done) toast(t('tTaskDone', item.title)); }
+    if (tab === 'tasks') { 
+      item.done = !item.done;
+      const next = item.done ? spawnNext('tasks', item, 'done') : (unspawn('tasks', item, 'done'), '');
+      persist(); render(); if (item.done) toast(next ? t('tNextRepeat', item.title, fmtDate(next)) : t('tTaskDone', item.title));
+    }
     if (tab === 'buy') toggleBought(item);
     return;
   }
@@ -1379,11 +1618,9 @@ $('#view').addEventListener('click', async e => {
     S.cats = S.cats.filter(x => x.id !== c.id); persist(); render(); toast(t('tDeleted', catName(c)));
     return;
   }
-  if (e.target.closest('#exportBtn')) {
-    const blob = new Blob([JSON.stringify({ app: 'kundalik', version: APP_VERSION, data: S }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `kundalik-${todayIso()}.json`; a.click();
-    URL.revokeObjectURL(a.href); toast(t('exportOk')); return;
-  }
+  if (e.target.closest('#rmAsk')) return askPerm();
+  if (e.target.closest('#rmTest')) return testReminder();
+  if (e.target.closest('#exportBtn')) return exportBackup();
   if (e.target.closest('#importBtn')) return $('#importFile').click();
   if (e.target.closest('#checkUpd')) return checkUpdate(true);
 });
@@ -1396,7 +1633,8 @@ $('#view').addEventListener('change', async e => {
     if (j.app !== 'kundalik' || !j.data || !Array.isArray(j.data.tasks)) throw 0;
     const yes = await confirmBox({ title: t('importTitle'), msg: t('importAsk'), ok: t('continueBtn'), okClass: '' });
     if (!yes) return;
-    S = j.data; normalize(); persist(); render(); toast(t('importOk'));
+    await autoBackup(true);
+    S = { ...freshState(), ...j.data }; normalize(); persist(); render(); toast(t('importOk'));
   } catch { toast(t('importBad')); }
 });
 window.addEventListener('resize', closePopups);
@@ -1435,3 +1673,17 @@ if (location.protocol !== 'file:' || NATIVE) {
 }
 
 render();
+
+/* запуск напоминаний и копии */
+readPerm().then(() => { syncReminders(); if (tab === 'settings') render(); });
+autoBackup();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  remindSig = null; readPerm().then(syncReminders); autoBackup();
+});
+if (LN) LN.addListener('localNotificationActionPerformed', a => { const x = a.notification?.extra?.tab; if (RENDER[x]) setTab(x); });
+else {
+  navigator.storage?.persist?.();
+  let seen = Date.now();
+  setInterval(() => { const now = Date.now(); reminders(seen).filter(r => r.at <= now).forEach(webNotify); seen = now; }, 10000);
+}
