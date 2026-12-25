@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -12,6 +12,59 @@ const LANGS = [
   ['en', 'English'],
 ];
 const T = {
+  debtTap:      {ru:'Вернули часть? Нажмите на сумму долга.', uzc:'Бир қисми қайтдими? Қарз суммасини босинг.', uzl:'Bir qismi qaytdimi? Qarz summasini bosing.', en:'Part repaid? Tap the debt amount.'},
+  rmDay0:       {ru:'В этот день', uzc:'Шу куни', uzl:'Shu kuni', en:'On that day'},
+  segExp:       {ru:'Расходы', uzc:'Харажат', uzl:'Xarajat', en:'Spent'},
+  segInc:       {ru:'Доходы', uzc:'Даромад', uzl:'Daromad', en:'Income'},
+  segDebt:      {ru:'Долги', uzc:'Қарзлар', uzl:'Qarzlar', en:'Debts'},
+  segCmp:       {ru:'Сравнение', uzc:'Таққослаш', uzl:'Taqqoslash', en:'Compare'},
+  incTitle:     {ru:'Доходы', uzc:'Даромадлар', uzl:'Daromadlar', en:'Income'},
+  debtTitle:    {ru:'Долги', uzc:'Қарзлар', uzl:'Qarzlar', en:'Debts'},
+  cmpTitle:     {ru:'Сравнение месяцев', uzc:'Ойларни таққослаш', uzl:'Oylarni taqqoslash', en:'Month comparison'},
+  incomeShort:  {ru:'Доход', uzc:'Даромад', uzl:'Daromad', en:'Income'},
+  leftShort:    {ru:'Осталось', uzc:'Қолди', uzl:'Qoldi', en:'Left'},
+  overShort:    {ru:'Перерасход', uzc:'Ортиқча сарф', uzl:'Ortiqcha sarf', en:'Overspent'},
+  newIncome:    {ru:'Новый доход', uzc:'Янги даромад', uzl:'Yangi daromad', en:'New income'},
+  editIncome:   {ru:'Изменить доход', uzc:'Даромадни ўзгартириш', uzl:"Daromadni o'zgartirish", en:'Edit income'},
+  fSource:      {ru:'Откуда (зарплата, продажа…)', uzc:'Қаердан (ойлик, сотув…)', uzl:'Qayerdan (oylik, sotuv…)', en:'Source (salary, sale…)'},
+  tSavedInc:    {ru:'Доход %s записан', uzc:'%s даромад ёзилди', uzl:'%s daromad yozildi', en:'Income of %s recorded'},
+  emptyInc:     {ru:'В этом месяце доходов нет', uzc:'Бу ойда даромад йўқ', uzl:"Bu oyda daromad yo'q", en:'No income this month'},
+  limitTitle:   {ru:'Лимит на месяц: %s', uzc:'Ойлик лимит: %s', uzl:'Oylik limit: %s', en:'Monthly limit: %s'},
+  limitHint:    {ru:'Предупредим, когда потратите 80% и когда лимит закончится. Пустое поле убирает лимит.', uzc:'80% сарфланганда ва лимит тугаганда огоҳлантирамиз. Бўш майдон лимитни олиб ташлайди.', uzl:"80% sarflanganda va limit tugaganda ogohlantiramiz. Bo'sh maydon limitni olib tashlaydi.", en:'We warn you at 80% and when the limit runs out. An empty field removes the limit.'},
+  limitTap:     {ru:'Нажмите на категорию, чтобы поставить лимит', uzc:'Лимит қўйиш учун тоифани босинг', uzl:"Limit qo'yish uchun toifani bosing", en:'Tap a category to set a limit'},
+  limitAdd:     {ru:'Поставить лимит', uzc:'Лимит қўйиш', uzl:"Limit qo'yish", en:'Set a limit'},
+  tLimitSet:    {ru:'Лимит «%s»: %n', uzc:'«%s» лимити: %n', uzl:'«%s» limiti: %n', en:'“%s” limit: %n'},
+  tLimitOff:    {ru:'Лимит «%s» убран', uzc:'«%s» лимити олиб ташланди', uzl:'«%s» limiti olib tashlandi', en:'“%s” limit removed'},
+  tLimitNear:   {ru:'«%s»: до лимита осталось %n', uzc:'«%s»: лимитгача %n қолди', uzl:'«%s»: limitgacha %n qoldi', en:'“%s”: %n left until the limit'},
+  tLimitOver:   {ru:'«%s»: лимит превышен на %n', uzc:'«%s»: лимит %n га ошди', uzl:'«%s»: limit %n ga oshdi', en:'“%s”: over the limit by %n'},
+  tLimitDone:   {ru:'«%s»: лимит потрачен полностью', uzc:'«%s»: лимит тўлиқ сарфланди', uzl:"«%s»: limit to'liq sarflandi", en:'“%s”: the limit is fully spent'},
+  owedToMe:     {ru:'Мне должны', uzc:'Менга қарздор', uzl:'Menga qarzdor', en:'Owed to me'},
+  iOwe:         {ru:'Я должен', uzc:'Мен қарздорман', uzl:'Men qarzdorman', en:'I owe'},
+  debtClosed:   {ru:'Закрытые', uzc:'Ёпилганлар', uzl:'Yopilganlar', en:'Closed'},
+  newDebt:      {ru:'Новый долг', uzc:'Янги қарз', uzl:'Yangi qarz', en:'New debt'},
+  editDebt:     {ru:'Изменить долг', uzc:'Қарзни ўзгартириш', uzl:"Qarzni o'zgartirish", en:'Edit debt'},
+  fDebtDir:     {ru:'Кто должен', uzc:'Ким қарздор', uzl:'Kim qarzdor', en:'Who owes'},
+  fWho:         {ru:'Имя', uzc:'Исм', uzl:'Ism', en:'Name'},
+  fDue:         {ru:'Вернуть до', uzc:'Қайтариш муддати', uzl:'Qaytarish muddati', en:'Due by'},
+  payPart:      {ru:'Вернули часть', uzc:'Бир қисми қайтди', uzl:'Bir qismi qaytdi', en:'Part repaid'},
+  payPartOut:   {ru:'Вернуть часть', uzc:'Бир қисмини қайтариш', uzl:'Bir qismini qaytarish', en:'Repay a part'},
+  debtOf:       {ru:'из %s', uzc:'%s дан', uzl:'%s dan', en:'of %s'},
+  tDebtSaved:   {ru:'Долг «%s» сохранён', uzc:'«%s» қарзи сақланди', uzl:'«%s» qarzi saqlandi', en:'Debt “%s” saved'},
+  tDebtPaid:    {ru:'«%s»: осталось %n', uzc:'«%s»: %n қолди', uzl:'«%s»: %n qoldi', en:'“%s”: %n left'},
+  tDebtClosed:  {ru:'Долг «%s» закрыт', uzc:'«%s» қарзи ёпилди', uzl:'«%s» qarzi yopildi', en:'Debt “%s” closed'},
+  tDebtOpen:    {ru:'Долг «%s» снова открыт', uzc:'«%s» қарзи қайта очилди', uzl:'«%s» qarzi qayta ochildi', en:'Debt “%s” reopened'},
+  errPay:       {ru:'Больше, чем осталось: %s', uzc:'Қолгандан кўп: %s', uzl:"Qolgandan ko'p: %s", en:'More than what is left: %s'},
+  emptyDebt:    {ru:'Долгов нет', uzc:'Қарз йўқ', uzl:"Qarz yo'q", en:'No debts'},
+  debtRmIn:     {ru:'%s должен вернуть долг', uzc:'%s қарзни қайтариши керак', uzl:'%s qarzni qaytarishi kerak', en:'%s should repay the debt'},
+  debtRmOut:    {ru:'Вернуть долг: %s', uzc:'Қарзни қайтариш: %s', uzl:'Qarzni qaytarish: %s', en:'Repay the debt: %s'},
+  cmpSame:      {ru:'Расходы с 1 по %s число, в сравнении с теми же днями прошлого месяца', uzc:'1-кундан %s-кунгача харажат, ўтган ойнинг шу кунлари билан таққослаганда', uzl:"1-kundan %s-kungacha xarajat, o'tgan oyning shu kunlari bilan taqqoslaganda", en:'Spending from day 1 to %s, compared with the same days last month'},
+  cmpFull:      {ru:'Расходы за месяц в сравнении с прошлым', uzc:'Ойлик харажат ўтган ойга нисбатан', uzl:"Oylik xarajat o'tgan oyga nisbatan", en:'Monthly spending compared with the previous month'},
+  cmpMore:      {ru:'Больше на %s', uzc:'%s га кўп', uzl:"%s ga ko'p", en:'%s more'},
+  cmpLess:      {ru:'Меньше на %s', uzc:'%s га кам', uzl:'%s ga kam', en:'%s less'},
+  cmpEqual:     {ru:'Столько же', uzc:'Ўшанча', uzl:"O'shancha", en:'The same'},
+  cmpByCat:     {ru:'По категориям', uzc:'Тоифалар бўйича', uzl:"Toifalar bo'yicha", en:'By category'},
+  cmpWas:       {ru:'Было %s', uzc:'Аввал %s', uzl:'Avval %s', en:'Was %s'},
+  cmpChart:     {ru:'Последние 6 месяцев', uzc:'Охирги 6 ой', uzl:'Oxirgi 6 oy', en:'Last 6 months'},
   fTime:        {ru:'Время', uzc:'Вақт', uzl:'Vaqt', en:'Time'},
   hours:        {ru:'Часы', uzc:'Соат', uzl:'Soat', en:'Hours'},
   minutes:      {ru:'Минуты', uzc:'Дақиқа', uzl:'Daqiqa', en:'Minutes'},
@@ -350,6 +403,8 @@ function seedProducts() {
 }
 function normalize() {
   S.theme = THEMES.some(x => x[0] === S.theme) ? S.theme : 'warm';
+  if (!Array.isArray(S.incomes)) S.incomes = [];
+  if (!Array.isArray(S.debts)) S.debts = [];
   if (!Array.isArray(S.stores)) S.stores = [];
   if (!Array.isArray(S.pcats)) S.pcats = DEFAULT_PCATS.map(([id, emoji, names]) => ({ id, emoji, names }));
   if (!Array.isArray(S.products)) { S.products = seedProducts(); S.seedV = 2; }
@@ -665,6 +720,11 @@ function reminders(from = Date.now()) {
       if (x.repeat) d = nextDate(d, x.repeat, x.dom);
     }
   }));
+  S.debts.forEach(x => {
+    if (x.closed || !x.remind || !x.date) return;
+    const at = remindAt(x, x.date);
+    if (at > from) out.push({ id: strId(x.id + x.date), src: x.id, at, tab: 'money', title: t(x.dir === 'in' ? 'debtRmIn' : 'debtRmOut', x.title), body: fmtMoney(debtLeft(x)) + ' · ' + fmtDate(x.date) });
+  });
   return out.sort((a, b) => a.at - b.at).slice(0, 100);
 }
 const LN = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
@@ -697,7 +757,7 @@ function syncReminders() {
 function afterPersist() { clearTimeout(remindTm); remindTm = setTimeout(syncReminders, 400); }
 // после сохранения формы: спросить разрешение или предупредить, что время прошло
 function afterPlan(x) {
-  if (!x.remind || x.done || x.bought) return;
+  if (!x.remind || x.done || x.bought || x.closed) return;
   if (!x.repeat && remindAt(x, x.date) <= Date.now()) toast(t('tRemindPast', x.title));
   else askPerm();
 }
@@ -719,7 +779,7 @@ function webNotify(r) {
 const FS = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
 const backupText = () => JSON.stringify({ app: 'kundalik', version: APP_VERSION, saved: new Date().toISOString(), data: S }, null, 2);
 const lastBackup = () => localStorage.getItem(KEY + '.bkDate') || '';
-const hasData = () => ['goals', 'tasks', 'buys', 'expenses', 'stores'].some(k => (S[k] || []).length);
+const hasData = () => ['goals', 'tasks', 'buys', 'expenses', 'incomes', 'debts', 'stores'].some(k => (S[k] || []).length);
 // раз в день — файл в Documents/Kundalik; храним 7 последних своих файлов
 async function autoBackup(force) {
   if (!FS || !hasData() || (!force && lastBackup().slice(0, 10) === todayIso())) return;
@@ -921,23 +981,132 @@ function expenseForm(x, preset) {
       if (!v.date) v.date = todayIso();
       if (x) Object.assign(x, v); else S.expenses.unshift({ id: uid(), ...v });
       const [y, m] = v.date.split('-'); monthCursor = { y: +y, m: +m - 1 };
-      toast(t('tSavedExp', fmtMoney(v.amount))); persist();
-      if (tab !== 'money') setTab('money'); else render();
+      toast(limitWarn(v.cat, v.date) || t('tSavedExp', fmtMoney(v.amount))); persist(); setMoneySeg('exp');
     },
     onDelete: x && (() => delItem('expenses', x, fmtMoney(x.amount))),
   });
 }
+let moneySeg = localStorage.getItem(KEY + '.money') || 'exp';
+function setMoneySeg(v) { moneySeg = v; localStorage.setItem(KEY + '.money', v); if (tab !== 'money') setTab('money'); else render(); }
+const sumOf = a => a.reduce((s, e) => s + (+e.amount || 0), 0);
+const monthKey = (y, m) => { const d = new Date(y, m, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const inMonth = (a, key) => a.filter(e => (e.date || '').startsWith(key));
+// текст предупреждения, если категория подошла к лимиту
+function limitWarn(cat, date) {
+  const c = catById(cat); if (!c || !c.limit) return '';
+  const left = c.limit - sumOf(inMonth(S.expenses, date.slice(0, 7)).filter(e => e.cat === cat));
+  if (left < 0) return t('tLimitOver', catName(c), fmtMoney(-left));
+  if (left === 0) return t('tLimitDone', catName(c));
+  return left <= c.limit * 0.2 ? t('tLimitNear', catName(c), fmtMoney(left)) : '';
+}
+function limitForm(c) {
+  if (!c) return openForm({ title: t('limitAdd'), fields: [{ key: 'cat', type: 'select', label: t('fCategory'), value: '', options: catOptions(), required: true }], onSave: v => limitForm(catById(v.cat)) });
+  openForm({
+    title: t('limitTitle', catName(c)),
+    fields: [{ key: 'limit', type: 'amount', label: t('fAmount'), value: c.limit }, { key: 'h', type: 'hint', label: t('limitHint') }],
+    onSave: v => {
+      if (v.limit > 0) c.limit = v.limit; else delete c.limit;
+      persist(); render(); toast(c.limit ? t('tLimitSet', catName(c), fmtMoney(c.limit)) : t('tLimitOff', catName(c)));
+    },
+  });
+}
+function incomeForm(x) {
+  openForm({
+    title: x ? t('editIncome') : t('newIncome'),
+    fields: [
+      { key: 'amount', type: 'amount', label: t('fAmount'), value: x?.amount, required: true },
+      { key: 'title', type: 'text', label: t('fSource'), value: x?.title },
+      { key: 'date', type: 'date', label: t('fDate'), value: x?.date || todayIso() },
+    ],
+    onSave: v => {
+      if (!v.date) v.date = todayIso();
+      if (x) Object.assign(x, v); else S.incomes.unshift({ id: uid(), ...v });
+      const [y, m] = v.date.split('-'); monthCursor = { y: +y, m: +m - 1 };
+      persist(); render(); toast(t('tSavedInc', fmtMoney(v.amount)));
+    },
+    onDelete: x && (() => delItem('incomes', x, fmtMoney(x.amount))),
+  });
+}
+const debtLeft = d => Math.max(0, (+d.amount || 0) - (d.paid || []).reduce((s, p) => s + p.v, 0));
+function debtForm(x) {
+  openForm({
+    title: x ? t('editDebt') : t('newDebt'),
+    fields: [
+      { key: 'dir', type: 'choice', label: t('fDebtDir'), value: x?.dir || 'in', options: [{ value: 'in', label: t('owedToMe') }, { value: 'out', label: t('iOwe') }] },
+      { key: 'title', type: 'text', label: t('fWho'), value: x?.title, required: true },
+      { key: 'amount', type: 'amount', label: t('fAmount'), value: x?.amount, required: true },
+      { key: 'date', type: 'date', label: t('fDue'), value: x?.date, half: 'l' },
+      { key: 'remind', type: 'select', label: t('fRemind'), value: x?.remind || '', options: [['', 'rmNone'], ['0', 'rmDay0'], ['1440', 'rm1440']].map(([value, k]) => ({ value, label: t(k) })), half: 'r' },
+      { key: 'note', type: 'textarea', label: t('fNote'), value: x?.note },
+    ],
+    check: planHooks.check,
+    onSave: v => {
+      const d = x || { id: uid(), created: todayIso(), paid: [], closed: false };
+      Object.assign(d, v); if (!x) S.debts.unshift(d);
+      if (x) d.closed = debtLeft(d) === 0;
+      persist(); render(); toast(t('tDebtSaved', d.title)); afterPlan(d);
+    },
+    onDelete: x && (() => delItem('debts', x)),
+  });
+}
+function payForm(d) {
+  const left = debtLeft(d);
+  openForm({
+    title: `${t(d.dir === 'in' ? 'payPart' : 'payPartOut')}: ${d.title}`,
+    fields: [{ key: 'v', type: 'amount', label: `${t('fAmount')} (${t('leftShort').toLowerCase()} ${fmtMoney(left)})`, value: '', required: true }],
+    check: v => v.v > left ? { v: t('errPay', fmtMoney(left)) } : {},
+    onSave: v => {
+      d.paid = [...(d.paid || []), { d: todayIso(), v: v.v }];
+      d.closed = debtLeft(d) === 0; persist(); render();
+      toast(d.closed ? t('tDebtClosed', d.title) : t('tDebtPaid', d.title, fmtMoney(debtLeft(d))));
+    },
+  });
+}
+// галочка закрывает долг целиком; снять галочку — вернуть последний платёж
+function toggleDebt(d) {
+  if (d.closed) { d.paid = (d.paid || []).slice(0, -1); d.closed = false; toast(t('tDebtOpen', d.title)); }
+  else { d.paid = [...(d.paid || []), { d: todayIso(), v: debtLeft(d) }]; d.closed = true; toast(t('tDebtClosed', d.title)); }
+  persist(); render();
+}
+function moneyClick(e) {
+  const sg = e.target.closest('[data-seg]');
+  if (sg) { setMoneySeg(sg.dataset.seg); return true; }
+  const lm = e.target.closest('[data-limit]');
+  if (lm) { limitForm(catById(lm.dataset.limit)); return true; }
+  const gm = e.target.closest('[data-gomonth]');
+  if (gm) { const [y, m] = gm.dataset.gomonth.split('-'); monthCursor = { y: +y, m: +m - 1 }; render(); return true; }
+  const id = e.target.closest('[data-id]')?.dataset.id;
+  const inc = moneySeg === 'inc' && S.incomes.find(i => i.id === id), debt = moneySeg === 'debt' && S.debts.find(i => i.id === id);
+  if (inc && e.target.closest('[data-edit]')) { incomeForm(inc); return true; }
+  if (debt) {
+    if (e.target.closest('[data-edit]')) debtForm(debt);
+    else if (e.target.closest('[data-check]')) toggleDebt(debt);
+    else if (e.target.closest('[data-pay]')) payForm(debt);
+    return true;
+  }
+  return false;
+}
+const monthNav = () => `<div class="month-nav"><button class="icon-btn" data-month="-1">${ICON.left}</button><b>${MONTHS[S.lang][monthCursor.m]} ${monthCursor.y}</b><button class="icon-btn" data-month="1">${ICON.right}</button></div>`;
+const byDateDesc = (a, b) => b.date.localeCompare(a.date);
 function renderMoney() {
-  const { y, m } = monthCursor;
-  const prefix = `${y}-${pad(m + 1)}`;
-  const list = S.expenses.filter(e => (e.date || '').startsWith(prefix)).sort((a, b) => b.date.localeCompare(a.date));
-  const total = list.reduce((s, e) => s + (+e.amount || 0), 0);
+  const seg = [['exp', 'segExp'], ['inc', 'segInc'], ['debt', 'segDebt'], ['cmp', 'segCmp']]
+    .map(([v, k]) => `<button data-seg="${v}" class="${moneySeg === v ? 'on' : ''}">${t(k)}</button>`).join('');
+  const [title, fn] = { inc: ['incTitle', renderIncomes], debt: ['debtTitle', renderDebts], cmp: ['cmpTitle', renderCompare] }[moneySeg] || ['moneyTitle', renderExpenses];
+  return `<h2>${t(title)}</h2><div class="seg">${seg}</div>${fn()}`;
+}
+function renderExpenses() {
+  const key = monthKey(monthCursor.y, monthCursor.m);
+  const list = inMonth(S.expenses, key).sort(byDateDesc);
+  const total = sumOf(list), income = sumOf(inMonth(S.incomes, key));
   const byCat = {};
   list.forEach(e => { const k = catById(e.cat) ? e.cat : '_none'; byCat[k] = (byCat[k] || 0) + (+e.amount || 0); });
+  S.cats.forEach(c => { if (c.limit && !byCat[c.id]) byCat[c.id] = 0; });
   const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, sum]) => {
-    const c = catById(id); const pct = total ? sum / total * 100 : 0;
-    return `<div class="cat-row"><span><span class="dot" style="background:${c?.color || '#999'}"></span>${esc(catName(c))}</span><span>${fmtMoney(sum)} · ${Math.round(pct)}%</span></div>
-      <div class="bar"><i style="width:${pct}%;background:${c?.color || '#999'}"></i></div>`;
+    const c = catById(id), lim = c?.limit, pct = lim ? Math.min(100, sum / lim * 100) : total ? sum / total * 100 : 0;
+    const st = !lim ? '' : sum > lim ? 'over' : sum >= lim * 0.8 ? 'near' : '';
+    return `<div class="cat-line" ${c ? `data-limit="${id}"` : ''}><div class="cat-row"><span><span class="dot" style="background:${c?.color || '#999'}"></span>${esc(catName(c))}</span>
+      <span class="${st}">${fmtMoney(sum)}${lim ? `<small> / ${fmtNum(lim)}</small>` : ` · ${Math.round(pct)}%`}</span></div>
+      <div class="bar"><i class="${st}" style="width:${pct}%;background:${c?.color || '#999'}"></i></div></div>`;
   }).join('');
   const item = e => {
     const c = catById(e.cat);
@@ -947,10 +1116,60 @@ function renderMoney() {
     <b class="cprice">${fmtMoney(e.amount)}</b>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
-  return `<h2>${t('moneyTitle')}</h2>
-    <div class="month-nav"><button class="icon-btn" data-month="-1">${ICON.left}</button><b>${MONTHS[S.lang][m]} ${y}</b><button class="icon-btn" data-month="1">${ICON.right}</button></div>
-    <div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('monthTotal')}</div><div class="total">${fmtMoney(total)}</div>${rows}</div>
+  const left = income - total;
+  return `${monthNav()}
+    <div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('monthTotal')}</div><div class="total">${fmtMoney(total)}</div>
+      ${income ? `<div class="cat-row"><span>${t('incomeShort')}</span><span>${fmtMoney(income)}</span></div><div class="cat-row"><span>${t(left < 0 ? 'overShort' : 'leftShort')}</span><span class="${left < 0 ? 'over' : 'good-t'}">${fmtMoney(Math.abs(left))}</span></div><div class="sep"></div>` : ''}
+      ${rows}<div class="note">${rows ? t('limitTap') : ''}</div>${rows ? '' : `<button class="btn ghost small" data-limit="">${t('limitAdd')}</button>`}</div>
     ${list.length ? `<h3>${t('records')} · ${list.length}</h3>${clist(list, item)}` : `<div class="empty"><div class="big">💸</div>${t('emptyMoney')}</div>`}`;
+}
+function renderIncomes() {
+  const list = inMonth(S.incomes, monthKey(monthCursor.y, monthCursor.m)).sort(byDateDesc);
+  return `${monthNav()}${list.length ? `<div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('monthTotal')}</div><div class="total">${fmtMoney(sumOf(list))}</div></div>
+    <h3>${t('records')} · ${list.length}</h3>${clist(list, e => `<div class="crow item" data-id="${e.id}"><div class="body"><span class="name">${esc(e.title || t('incomeShort'))}</span> <small>${fmtDate(e.date)}</small></div>
+    <b class="cprice good-t">+${fmtMoney(e.amount)}</b><button class="icon-btn" data-edit>${ICON.edit}</button></div>`)}` : `<div class="empty"><div class="big">💰</div>${t('emptyInc')}</div>`}`;
+}
+function renderDebts() {
+  if (!S.debts.length) return `<div class="empty"><div class="big">🤝</div>${t('emptyDebt')}</div>`;
+  const row = d => {
+    const left = debtLeft(d), late = !d.closed && d.date && d.date < todayIso();
+    return `<div class="crow item ${d.closed ? 'done' : ''}" data-id="${d.id}"><button class="check ${d.closed ? 'on' : ''}" data-check></button>
+      <div class="body"><span class="name">${esc(d.title)}</span>${planMarks(d)} ${d.date ? `<small class="${late ? 'late' : ''}">${fmtDate(d.date)}</small>` : ''}
+      ${!d.closed && left < d.amount ? `<div class="cnote">${t('debtOf', fmtMoney(d.amount))}</div>` : ''}${d.note ? `<div class="cnote">${esc(d.note)}</div>` : ''}</div>
+      ${d.closed ? `<b class="cprice">${fmtMoney(d.amount)}</b>` : `<button class="cprice pay" data-pay title="${t(d.dir === 'in' ? 'payPart' : 'payPartOut')}">${fmtMoney(left)}</button>`}
+      <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
+  };
+  const sort = a => a.sort((p, q) => (p.date || '9').localeCompare(q.date || '9'));
+  const open = dir => sort(S.debts.filter(d => !d.closed && d.dir === dir)), leftSum = a => a.reduce((s, d) => s + debtLeft(d), 0);
+  const blocks = [['in', 'owedToMe', 'good-t'], ['out', 'iOwe', 'over']].map(([dir, k, cls]) => {
+    const a = open(dir);
+    return a.length ? `<h3 class="debt-h"><span>${t(k)}</span><b class="${cls}">${fmtMoney(leftSum(a))}</b></h3>${clist(a, row)}` : '';
+  }).join('');
+  const closed = S.debts.filter(d => d.closed);
+  return `${blocks ? blocks + `<div class="note" style="margin:0 6px">${t('debtTap')}</div>` : `<div class="empty"><div class="big">🤝</div>${t('emptyDebt')}</div>`}
+    ${closed.length ? `<h3>${t('debtClosed')} · ${closed.length}</h3>${clist(closed, row)}` : ''}`;
+}
+function renderCompare() {
+  const { y, m } = monthCursor, key = monthKey(y, m), prev = monthKey(y, m - 1), td = todayIso();
+  const cur = key === td.slice(0, 7), day = td.slice(8);
+  const a = inMonth(S.expenses, key).filter(e => !cur || e.date.slice(8) <= day);
+  const b = inMonth(S.expenses, prev).filter(e => !cur || e.date.slice(8) <= day);
+  const A = sumOf(a), B = sumOf(b), diff = A - B;
+  const word = d => d ? t(d > 0 ? 'cmpMore' : 'cmpLess', fmtMoney(Math.abs(d))) : t('cmpEqual');
+  const cats = [...S.cats, null].map(c => {
+    const f = e => c ? e.cat === c.id : !catById(e.cat);
+    return { c, n: sumOf(a.filter(f)), p: sumOf(b.filter(f)) };
+  }).filter(r => r.n || r.p).sort((p, q) => Math.abs(q.n - q.p) - Math.abs(p.n - p.p));
+  const months = [5, 4, 3, 2, 1, 0].map(i => { const k = monthKey(y, m - i); return { k, e: sumOf(inMonth(S.expenses, k)), i: sumOf(inMonth(S.incomes, k)) }; });
+  const max = Math.max(1, ...months.map(x => Math.max(x.e, x.i))), short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', S.lang === 'en' ? '.' : ',') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : n || '';
+  return `${monthNav()}
+    <div class="card"><div class="total">${fmtMoney(A)}</div>${B || A ? `<b class="${diff > 0 ? 'over' : 'good-t'}">${word(diff)}</b>` : ''}<div class="note">${cur ? t('cmpSame', +day) : t('cmpFull')}</div></div>
+    <h3>${t('cmpChart')}</h3>
+    <div class="card"><div class="mbars">${months.map(x => `<button data-gomonth="${x.k}" class="${x.k === key ? 'on' : ''}"><span class="mv">${short(x.e)}</span>
+      <span class="mb"><i style="height:${x.e / max * 100}%"></i><i class="inc" style="height:${x.i / max * 100}%"></i></span><small>${MONTHS[S.lang][+x.k.slice(5) - 1].slice(0, 3)}</small></button>`).join('')}</div>
+      <div class="mleg"><span><i></i>${t('segExp')}</span><span><i class="inc"></i>${t('segInc')}</span></div></div>
+    ${cats.length ? `<h3>${t('cmpByCat')}</h3>${clist(cats, r => `<div class="crow item"><div class="body"><span class="dot" style="background:${r.c?.color || '#999'}"></span><span class="name">${esc(catName(r.c))}</span> <small>${t('cmpWas', fmtMoney(r.p))}</small></div>
+      <b class="cprice ${r.n > r.p ? 'over' : r.n < r.p ? 'good-t' : ''}">${r.n > r.p ? '+' : r.n < r.p ? '−' : ''}${fmtMoney(Math.abs(r.n - r.p))}</b></div>`)}` : ''}`;
 }
 
 /* ================= GROCERIES ================= */
@@ -1484,7 +1703,7 @@ async function delItem(coll, item, label) {
 }
 const RENDER = { goals: renderGoals, tasks: renderTasks, buy: renderBuy, food: renderFood, money: renderMoney, settings: renderSettings };
 const COLL = { goals: 'goals', tasks: 'tasks', buy: 'buys', money: 'expenses' };
-const FORM = { goals: goalForm, tasks: taskForm, buy: buyForm, money: expenseForm,
+const FORM = { goals: goalForm, tasks: taskForm, buy: buyForm, money: x => x ? expenseForm(x) : ({ inc: incomeForm, debt: debtForm }[moneySeg] || expenseForm)(),
   food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'trend' ? addPriceForm() : foodSeg === 'stores' ? storeForm() : addToListSheet() };
 
 function applyTheme() {
@@ -1562,6 +1781,7 @@ $('#view').addEventListener('contextmenu', e => { if (tab === 'tasks' && e.targe
 $('#view').addEventListener('click', async e => {
   if (drag.justEnded) return;
   if (tab === 'food') return foodClick(e);
+  if (tab === 'money' && moneyClick(e)) return;
   const card = e.target.closest('[data-id]');
   const item = card && S[COLL[tab]]?.find(i => i.id === card.dataset.id);
   if (e.target.closest('[data-edit]') && item) return FORM[tab](item);

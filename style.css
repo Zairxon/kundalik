@@ -317,3 +317,27 @@ h3{margin:14px 6px 6px}
 .bk-last{font-size:14.5px}
 .bk-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .note{color:var(--muted);font-size:13px;line-height:1.4;margin-top:4px}
+/* деньги: лимиты, доходы, долги, сравнение */
+.over{color:var(--red)!important}
+.near{color:var(--amber)}
+.good-t{color:var(--green)!important}
+.bar i.over{background:var(--red)!important}
+.bar i.near{background:var(--amber)!important}
+.cat-line{cursor:pointer}
+.cat-row small{color:var(--muted);font-weight:500}
+.sep{height:1px;background:var(--line);margin-top:12px}
+.card>.note{margin-top:10px}
+.debt-h{display:flex;justify-content:space-between}
+.debt-h b{letter-spacing:0;font-size:15px}
+.crow .pay{color:var(--accent);font-weight:700;border-bottom:1.5px dotted var(--accent);padding:6px 0 2px}
+.mbars{display:flex;gap:6px;align-items:flex-end}
+.mbars button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:4px 0;border-radius:10px;color:var(--ink)}
+.mbars button.on{background:var(--soft)}
+.mb{height:110px;display:flex;align-items:flex-end;gap:3px}
+.mb i,.mleg i{display:block;width:13px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.mb i.inc,.mleg i.inc{background:var(--green)}
+.mv{font-size:11px;font-weight:600}
+.mbars small{color:var(--muted);font-size:12px}
+.mleg{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--muted)}
+.mleg span{display:flex;align-items:center;gap:6px}
+.mleg i{height:12px;border-radius:4px}
