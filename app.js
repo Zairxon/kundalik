@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -12,6 +12,31 @@ const LANGS = [
   ['en', 'English'],
 ];
 const T = {
+  fTitle:       {ru:'Общий список с семьёй', uzc:'Оила билан умумий рўйхат', uzl:"Oila bilan umumiy ro'yxat", en:'Shared family list'},
+  fOffer:       {ru:'Один добавил, другой сразу видит', uzc:'Бири қўшса, бошқаси дарров кўради', uzl:"Biri qo'shsa, boshqasi darrov ko'radi", en:'One adds, the other sees it right away'},
+  fAbout:       {ru:'Список продуктов станет общим для семьи: что добавил или купил один, видят все. Нужен интернет. Цены, расходы, задачи и долги остаются только на вашем телефоне.', uzc:'Маҳсулотлар рўйхати оила учун умумий бўлади: бири қўшган ёки олган нарсани ҳамма кўради. Интернет керак. Нархлар, харажатлар, вазифалар ва қарзлар фақат сизнинг телефонингизда қолади.', uzl:"Mahsulotlar ro'yxati oila uchun umumiy bo'ladi: biri qo'shgan yoki olgan narsani hamma ko'radi. Internet kerak. Narxlar, xarajatlar, vazifalar va qarzlar faqat sizning telefoningizda qoladi.", en:'The grocery list becomes shared: everyone sees what one person adds or buys. Internet is needed. Prices, expenses, tasks and debts stay on your phone only.'},
+  fCreate:      {ru:'Создать общий список', uzc:'Умумий рўйхат яратиш', uzl:"Umumiy ro'yxat yaratish", en:'Create a shared list'},
+  fJoin:        {ru:'Войти по коду', uzc:'Код билан кириш', uzl:'Kod bilan kirish', en:'Join with a code'},
+  fMyName:      {ru:'Ваше имя', uzc:'Исмингиз', uzl:'Ismingiz', en:'Your name'},
+  fCode:        {ru:'Код списка', uzc:'Рўйхат коди', uzl:"Ro'yxat kodi", en:'List code'},
+  fBadLen:      {ru:'В коде 10 букв и цифр', uzc:'Код 10 та ҳарф ва рақамдан иборат', uzl:'Kod 10 ta harf va raqamdan iborat', en:'The code has 10 letters and digits'},
+  fBadCode:     {ru:'Список с таким кодом не найден', uzc:'Бундай кодли рўйхат топилмади', uzl:"Bunday kodli ro'yxat topilmadi", en:'No list with this code'},
+  fFull:        {ru:'В списке уже 20 участников', uzc:'Рўйхатда 20 та иштирокчи бор', uzl:"Ro'yxatda 20 ta ishtirokchi bor", en:'The list already has 20 members'},
+  fNoNet:       {ru:'Нет связи. Изменения уйдут, когда появится интернет', uzc:'Алоқа йўқ. Интернет пайдо бўлганда ўзгаришлар юборилади', uzl:"Aloqa yo'q. Internet paydo bo'lganda o'zgarishlar yuboriladi", en:'No connection. Changes will be sent when you are online'},
+  fWait:        {ru:'Подключаю…', uzc:'Уланмоқда…', uzl:'Ulanmoqda…', en:'Connecting…'},
+  fOn:          {ru:'Общий список подключён', uzc:'Умумий рўйхат уланди', uzl:"Umumiy ro'yxat ulandi", en:'Shared list connected'},
+  fOff:         {ru:'Вы вышли из общего списка. Продукты остались у вас', uzc:'Умумий рўйхатдан чиқдингиз. Маҳсулотлар сизда қолди', uzl:"Umumiy ro'yxatdan chiqdingiz. Mahsulotlar sizda qoldi", en:'You left the shared list. Your groceries are kept'},
+  fGive:        {ru:'Отправьте этот код только своим: по нему открывается список.', uzc:'Бу кодни фақат яқинларингизга юборинг: у билан рўйхат очилади.', uzl:"Bu kodni faqat yaqinlaringizga yuboring: u bilan ro'yxat ochiladi.", en:'Send this code only to your family: it opens the list.'},
+  fMembers:     {ru:'Участники', uzc:'Иштирокчилар', uzl:'Ishtirokchilar', en:'Members'},
+  fSend:        {ru:'Отправить код', uzc:'Кодни юбориш', uzl:'Kodni yuborish', en:'Send the code'},
+  fCopied:      {ru:'Приглашение скопировано', uzc:'Таклиф нусхаланди', uzl:'Taklif nusxalandi', en:'Invitation copied'},
+  fInvite:      {ru:'Общий список покупок в Kundalik. Код: %s. В приложении: Продукты → Общий список с семьёй → Войти по коду.', uzc:'Kundalik даги умумий харид рўйхати. Код: %s. Иловада: Маҳсулотлар → Оила билан умумий рўйхат → Код билан кириш.', uzl:"Kundalik dagi umumiy xarid ro'yxati. Kod: %s. Ilovada: Mahsulotlar → Oila bilan umumiy ro'yxat → Kod bilan kirish.", en:'Shared shopping list in Kundalik. Code: %s. In the app: Groceries → Shared family list → Join with a code.'},
+  fLeave:       {ru:'Выйти из списка', uzc:'Рўйхатдан чиқиш', uzl:"Ro'yxatdan chiqish", en:'Leave the list'},
+  fLeaveAsk:    {ru:'Ваши изменения больше не будут видны семье. Вернуться можно по тому же коду.', uzc:'Ўзгаришларингиз оилага кўринмайди. Шу код билан қайтиш мумкин.', uzl:"O'zgarishlaringiz oilaga ko'rinmaydi. Shu kod bilan qaytish mumkin.", en:'Your family will no longer see your changes. You can return with the same code.'},
+  fLeaveLast:   {ru:'Вы последний участник. Общий список в интернете будет удалён, код перестанет работать. Продукты на телефоне останутся.', uzc:'Сиз охирги иштирокчисиз. Интернетдаги рўйхат ўчирилади, код ишламай қолади. Телефондаги маҳсулотлар қолади.', uzl:"Siz oxirgi ishtirokchisiz. Internetdagi ro'yxat o'chiriladi, kod ishlamay qoladi. Telefondagi mahsulotlar qoladi.", en:'You are the last member. The online list will be deleted and the code will stop working. Groceries on your phone are kept.'},
+  fClose:       {ru:'Закрыть', uzc:'Ёпиш', uzl:'Yopish', en:'Close'},
+  fAdded:       {ru:'%s: в список добавлено %s', uzc:'%s рўйхатга қўшди: %s', uzl:"%s ro'yxatga qo'shdi: %s", en:'%s added: %s'},
+  fGot:         {ru:'%s: уже в корзине %s', uzc:'%s саватга солди: %s', uzl:'%s savatga soldi: %s', en:'%s has in the basket: %s'},
   vTitle:       {ru:'Скажите, что записать', uzc:'Нимани ёзишни айтинг', uzl:'Nimani yozishni ayting', en:'Say what to write down'},
   vListen:      {ru:'Слушаю…', uzc:'Эшитяпман…', uzl:'Eshityapman…', en:'Listening…'},
   vPh:          {ru:'Потратил 50 тысяч на такси', uzc:'Таксига 50 минг сарфладим', uzl:'Taksiga 50 ming sarfladim', en:'Spent 50 thousand on taxi'},
@@ -811,7 +836,7 @@ function syncReminders() {
     remindSig = sig;
   }).catch(e => console.warn('reminders', e));
 }
-function afterPersist() { clearTimeout(remindTm); remindTm = setTimeout(syncReminders, 400); }
+function afterPersist() { famTouch(); clearTimeout(remindTm); remindTm = setTimeout(syncReminders, 400); }
 // после сохранения формы: спросить разрешение или предупредить, что время прошло
 function afterPlan(x) {
   if (!x.remind || x.done || x.bought || x.closed) return;
@@ -1533,7 +1558,7 @@ function renderFoodList() {
   const list = S.products.filter(p => p.inList);
   const noStores = !S.stores.length ? `<div class="card"><div class="hint" style="background:none;padding:0">${t('emptyStores')}</div>
     <div style="margin-top:10px"><button class="btn ghost small" data-gostores>+ ${t('goStores')}</button></div></div>` : '';
-  if (!list.length) return noStores + empty('🧺', 'emptyList');
+  if (!list.length) return famBar() + noStores + empty('🧺', 'emptyList');
   const todo = list.filter(p => !p.got).sort(byCat), got = list.filter(p => p.got).sort(byCat);
   // группы по магазину, где продукт дешевле всего
   const groups = new Map(), nop = [];
@@ -1566,13 +1591,13 @@ function renderFoodList() {
     const pl = priceList(p), b = pl[0], worst = pl[pl.length - 1];
     return `<div class="crow item ${p.got ? 'done' : ''}" data-pid="${p.id}">
       <button class="check ${p.got ? 'on' : ''}" data-got></button>
-      <div class="body"><div><span class="pc-ico">${pcatById(p.pc).emoji}</span><span class="name">${esc(prodName(p))}</span></div>
+      <div class="body"><div><span class="pc-ico">${pcatById(p.pc).emoji}</span><span class="name">${esc(prodName(p))}</span> ${famWho(p)}</div>
       ${b ? `<small class="line"><b>${fmtMoney(b.v * p.qty)}</b>${p.qty === 1 ? '' : ` · ${fmtNum(b.v)}/${unitName(p.unit)}`}</small>` : ''}
       ${pl.length > 1 && worst.v > b.v ? `<small class="good">${t('saveUpTo', fmtMoney((worst.v - b.v) * p.qty))}</small>` : ''}</div>
       ${p.got ? `<small>${qtyLabel(p)}</small>` : `<div class="qty"><button data-q="-1">−</button><button class="qv" data-qedit>${qtyLabel(p)}</button><button data-q="1">+</button></div>`}
       <button class="icon-btn" data-pedit>${ICON.edit}</button></div>`;
   };
-  return noStores + summary +
+  return famBar() + noStores + summary +
     [...groups.entries()].map(([sid, arr]) => `<h3 class="store-h">${esc(storeById(sid).name)} · ${arr.length}</h3>${clist(arr, card)}`).join('') +
     (nop.length ? `<h3>${t('noPrice')} · ${nop.length}</h3>${clist(nop, card)}` : '') +
     (got.length ? `<h3>${t('inCart')} · ${got.length}</h3>${clist(got, card)}
@@ -1633,6 +1658,7 @@ function foodClick(e) {
   const sg = e.target.closest('[data-seg]');
   if (sg) { foodSeg = sg.dataset.seg; localStorage.setItem(KEY + '.food', foodSeg); render(); return; }
   if (e.target.closest('[data-gostores]')) { foodSeg = 'stores'; localStorage.setItem(KEY + '.food', foodSeg); render(); return storeForm(); }
+  if (e.target.closest('#famBar')) return famSheet();
   if (e.target.closest('#finishShop')) return finishShopping();
   const pcf = e.target.closest('[data-pcf]');
   if (pcf) { pCat = pcf.dataset.pcf; document.querySelectorAll('[data-pcf]').forEach(b => b.classList.toggle('on', b === pcf)); filterPrices(); return; }
@@ -2135,7 +2161,7 @@ $('#view').addEventListener('change', async e => {
     const yes = await confirmBox({ title: t('importTitle'), msg: t('importAsk'), ok: t('continueBtn'), okClass: '' });
     if (!yes) return;
     await autoBackup(true);
-    S = { ...freshState(), ...j.data }; normalize(); persist(); render(); toast(t('importOk'));
+    S = { ...freshState(), ...j.data }; normalize(); persist(); render(); toast(t('importOk')); famReset();
   } catch { toast(t('importBad')); }
 });
 window.addEventListener('resize', closePopups);
@@ -2176,10 +2202,12 @@ if (location.protocol !== 'file:' || NATIVE) {
 render();
 
 /* запуск напоминаний и копии */
+famLoop(); setInterval(famLoop, 1000);
 readPerm().then(() => { syncReminders(); if (tab === 'settings') render(); });
 autoBackup();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
+  famLast = 0; famLoop();
   remindSig = null; readPerm().then(syncReminders); autoBackup();
 });
 if (LN) LN.addListener('localNotificationActionPerformed', a => { const x = a.notification?.extra?.tab; if (RENDER[x]) setTab(x); });
