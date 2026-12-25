@@ -341,3 +341,31 @@ h3{margin:14px 6px 6px}
 .mleg{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--muted)}
 .mleg span{display:flex;align-items:center;gap:6px}
 .mleg i{height:12px;border-radius:4px}
+/* сегодня, календарь, привычки */
+.today-sum b{font-size:15px}
+.today-sum .progress{margin-top:7px}
+svg.go{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+.hab-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hab-chips button{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14.5px;font-weight:600}
+.hab-chips button.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.hab-chips svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hab .body{padding:4px 0}
+.hab-h{display:flex;align-items:baseline;gap:6px}
+.hab-h .hab-s{margin-left:auto;color:var(--green);font-weight:600}
+.hab-d{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
+.hab-d button{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600;line-height:1.2}
+.hab-d button small{font-size:10.5px;font-weight:500}
+.hab-d button.off{opacity:.45}
+.hab-d button.now{outline:1.5px solid var(--accent)}
+.hab-d button.on{background:var(--green);color:#fff;opacity:1}
+.hab-d button.on small{color:#fff}
+.days-pick{display:grid!important;grid-template-columns:repeat(7,1fr);gap:5px}
+.days-pick button{padding:9px 0!important;text-align:center}
+.cal-grid.big button{aspect-ratio:auto;padding:7px 0 4px;font-size:15px}
+.cd{display:flex;justify-content:center;gap:3px;height:6px;margin-top:3px}
+.cd i,.cal-leg i{width:6px;height:6px;border-radius:50%;background:var(--accent);min-height:0}
+.cd i.dn{background:var(--green)}
+.cd i.b,.cal-leg i.b{background:#4f7fa8}
+.cd i.d,.cal-leg i.d{background:var(--amber)}
+.cal-grid.big button.sel .cd i{background:#fff}
+.crow.ghost{opacity:.65;cursor:pointer}
