@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -12,6 +12,24 @@ const LANGS = [
   ['en', 'English'],
 ];
 const T = {
+  vTitle:       {ru:'Скажите, что записать', uzc:'Нимани ёзишни айтинг', uzl:'Nimani yozishni ayting', en:'Say what to write down'},
+  vListen:      {ru:'Слушаю…', uzc:'Эшитяпман…', uzl:'Eshityapman…', en:'Listening…'},
+  vPh:          {ru:'Потратил 50 тысяч на такси', uzc:'Таксига 50 минг сарфладим', uzl:'Taksiga 50 ming sarfladim', en:'Spent 50 thousand on taxi'},
+  vHint:        {ru:'Например: «Завтра в 9 позвонить врачу», «Купить молоко», «Алишер должен мне 500 тысяч»', uzc:'Масалан: «Эртага соат 9 да шифокорга қўнғироқ қилиш», «Сут сотиб олиш», «Алишер менга 500 минг қарз»', uzl:"Masalan: «Ertaga soat 9 da shifokorga qo'ng'iroq qilish», «Sut sotib olish», «Alisher menga 500 ming qarz»", en:'For example: “Tomorrow at 9 call the doctor”, “Buy milk”, “Alisher owes me 500 thousand”'},
+  vNoMic:       {ru:'Распознавание речи здесь недоступно. Напишите фразу или нажмите микрофон на клавиатуре.', uzc:'Бу ерда нутқни таниш ишламайди. Матнни ёзинг ёки клавиатурадаги микрофонни босинг.', uzl:'Bu yerda nutqni tanish ishlamaydi. Matnni yozing yoki klaviaturadagi mikrofonni bosing.', en:'Speech recognition is not available here. Type the phrase or use the microphone on the keyboard.'},
+  vNoPerm:      {ru:'Нет доступа к микрофону. Разрешите его в настройках телефона.', uzc:'Микрофонга рухсат йўқ. Телефон созламаларида рухсат беринг.', uzl:"Mikrofonga ruxsat yo'q. Telefon sozlamalarida ruxsat bering.", en:'No microphone access. Allow it in the phone settings.'},
+  vNotHeard:    {ru:'Не расслышал. Нажмите на микрофон и повторите.', uzc:'Эшитилмади. Микрофонни босиб такрорланг.', uzl:'Eshitilmadi. Mikrofonni bosib takrorlang.', en:'Did not catch that. Tap the microphone and try again.'},
+  vKind:        {ru:'Записать как', uzc:'Қандай ёзилсин', uzl:'Qanday yozilsin', en:'Save as'},
+  kTask:        {ru:'Задача', uzc:'Вазифа', uzl:'Vazifa', en:'Task'},
+  kBuy:         {ru:'Покупка', uzc:'Харид', uzl:'Xarid', en:'Purchase'},
+  kFood:        {ru:'Продукты', uzc:'Маҳсулотлар', uzl:'Mahsulotlar', en:'Groceries'},
+  kExp:         {ru:'Расход', uzc:'Харажат', uzl:'Xarajat', en:'Expense'},
+  kInc:         {ru:'Доход', uzc:'Даромад', uzl:'Daromad', en:'Income'},
+  kDebt:        {ru:'Долг', uzc:'Қарз', uzl:'Qarz', en:'Debt'},
+  vNeedSum:     {ru:'Назовите сумму', uzc:'Суммани айтинг', uzl:'Summani ayting', en:'Say the amount'},
+  vNeedName:    {ru:'Скажите или напишите название', uzc:'Номини айтинг ёки ёзинг', uzl:'Nomini ayting yoki yozing', en:'Say or type a name'},
+  vEdit:        {ru:'Изменить', uzc:'Ўзгартириш', uzl:"O'zgartirish", en:'Edit'},
+  vFoodAdded:   {ru:'В список продуктов: %s', uzc:'Маҳсулотлар рўйхатига: %s', uzl:"Mahsulotlar ro'yxatiga: %s", en:'Added to groceries: %s'},
   segToday:     {ru:'Сегодня', uzc:'Бугун', uzl:'Bugun', en:'Today'},
   segTasks:     {ru:'Задачи', uzc:'Вазифа', uzl:'Vazifa', en:'Tasks'},
   segCal:       {ru:'Календарь', uzc:'Тақвим', uzl:'Taqvim', en:'Calendar'},
@@ -480,6 +498,7 @@ const ICON = {
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg>',
   repeat: '<svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 0112-4l2 2M19 13a7 7 0 01-12 4l-2-2M19 4v5h-5M5 20v-5h5"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
   cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
@@ -890,14 +909,14 @@ function renderGoals() {
 }
 
 /* ================= TASKS ================= */
-function taskForm(x, preDate) {
+function taskForm(x, preDate, pre) {
   openForm({
     title: x ? t('editTask') : t('newTask'),
     fields: [
       x ? { key: 'title', type: 'text', label: t('fName'), value: x.title, required: true }
-        : { key: 'titles', type: 'list', label: t('fTasks'), required: true, addLabel: t('addMoreTask'), placeholder: t('taskPh') },
+        : { key: 'titles', type: 'list', label: t('fTasks'), required: true, addLabel: t('addMoreTask'), placeholder: t('taskPh'), value: pre?.titles },
       { key: 'date', type: 'date', label: t('fDate'), value: x ? x.date : (preDate ?? todayIso()), half: 'l' },
-      ...planFields(x),
+      ...planFields(x || pre),
       { key: 'rh', type: 'hint', label: t('remindNoTime') },
       { key: 'priority', type: 'priority', label: t('fPriority'), value: x?.priority },
       { key: 'note', type: 'textarea', label: t('fNote'), value: x?.note },
@@ -1071,18 +1090,19 @@ function taskClick(e) {
 
 /* ================= PURCHASES ================= */
 const catOptions = () => S.cats.map(c => ({ value: c.id, label: catName(c), color: c.color }));
-function buyForm(b) {
+function buyForm(b, pre) {
+  const p = b || pre;
   openForm({
     title: b ? t('editBuy') : t('newBuy'),
     fields: [
-      { key: 'title', type: 'text', label: t('fName'), value: b?.title, required: true },
-      { key: 'price', type: 'amount', label: t('fPrice'), value: b?.price },
-      { key: 'cat', type: 'select', label: t('fCategory'), value: b?.cat || 'other', options: catOptions() },
-      { key: 'priority', type: 'priority', label: t('fPriority'), value: b?.priority },
-      { key: 'date', type: 'date', label: t('fDeadline'), value: b?.date, half: 'l' },
-      ...planFields(b),
+      { key: 'title', type: 'text', label: t('fName'), value: p?.title, required: true },
+      { key: 'price', type: 'amount', label: t('fPrice'), value: p?.price },
+      { key: 'cat', type: 'select', label: t('fCategory'), value: p?.cat || 'other', options: catOptions() },
+      { key: 'priority', type: 'priority', label: t('fPriority'), value: p?.priority },
+      { key: 'date', type: 'date', label: t('fDeadline'), value: p?.date, half: 'l' },
+      ...planFields(p),
       { key: 'rh', type: 'hint', label: t('remindNoTime') },
-      { key: 'note', type: 'textarea', label: t('fNote'), value: b?.note },
+      { key: 'note', type: 'textarea', label: t('fNote'), value: p?.note },
     ],
     ...planHooks,
     onSave: v => {
@@ -1168,13 +1188,14 @@ function limitForm(c) {
     },
   });
 }
-function incomeForm(x) {
+function incomeForm(x, pre) {
+  const p = x || pre;
   openForm({
     title: x ? t('editIncome') : t('newIncome'),
     fields: [
-      { key: 'amount', type: 'amount', label: t('fAmount'), value: x?.amount, required: true },
-      { key: 'title', type: 'text', label: t('fSource'), value: x?.title },
-      { key: 'date', type: 'date', label: t('fDate'), value: x?.date || todayIso() },
+      { key: 'amount', type: 'amount', label: t('fAmount'), value: p?.amount, required: true },
+      { key: 'title', type: 'text', label: t('fSource'), value: p?.title },
+      { key: 'date', type: 'date', label: t('fDate'), value: p?.date || todayIso() },
     ],
     onSave: v => {
       if (!v.date) v.date = todayIso();
@@ -1186,16 +1207,17 @@ function incomeForm(x) {
   });
 }
 const debtLeft = d => Math.max(0, (+d.amount || 0) - (d.paid || []).reduce((s, p) => s + p.v, 0));
-function debtForm(x) {
+function debtForm(x, pre) {
+  const p = x || pre;
   openForm({
     title: x ? t('editDebt') : t('newDebt'),
     fields: [
-      { key: 'dir', type: 'choice', label: t('fDebtDir'), value: x?.dir || 'in', options: [{ value: 'in', label: t('owedToMe') }, { value: 'out', label: t('iOwe') }] },
-      { key: 'title', type: 'text', label: t('fWho'), value: x?.title, required: true },
-      { key: 'amount', type: 'amount', label: t('fAmount'), value: x?.amount, required: true },
-      { key: 'date', type: 'date', label: t('fDue'), value: x?.date, half: 'l' },
-      { key: 'remind', type: 'select', label: t('fRemind'), value: x?.remind || '', options: [['', 'rmNone'], ['0', 'rmDay0'], ['1440', 'rm1440']].map(([value, k]) => ({ value, label: t(k) })), half: 'r' },
-      { key: 'note', type: 'textarea', label: t('fNote'), value: x?.note },
+      { key: 'dir', type: 'choice', label: t('fDebtDir'), value: p?.dir || 'in', options: [{ value: 'in', label: t('owedToMe') }, { value: 'out', label: t('iOwe') }] },
+      { key: 'title', type: 'text', label: t('fWho'), value: p?.title, required: true },
+      { key: 'amount', type: 'amount', label: t('fAmount'), value: p?.amount, required: true },
+      { key: 'date', type: 'date', label: t('fDue'), value: p?.date, half: 'l' },
+      { key: 'remind', type: 'select', label: t('fRemind'), value: p?.remind || '', options: [['', 'rmNone'], ['0', 'rmDay0'], ['1440', 'rm1440']].map(([value, k]) => ({ value, label: t(k) })), half: 'r' },
+      { key: 'note', type: 'textarea', label: t('fNote'), value: p?.note },
     ],
     check: planHooks.check,
     onSave: v => {
@@ -1851,6 +1873,104 @@ function renderSettings() {
     <div class="ver">Kundalik · ${t('version')} ${APP_VERSION}</div>`;
 }
 
+/* ================= ВВОД ГОЛОСОМ ================= */
+const SR = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
+const WebSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_LANG = { ru: 'ru-RU', uzc: 'uz-UZ', uzl: 'uz-UZ', en: 'en-US' };
+let webRec = null;
+// возвращает фразу; ошибки: 'perm' | 'none' | 'silent'
+async function listen() {
+  if (SR) {
+    if (!(await SR.available()).available) throw 'none';
+    let p = await SR.checkPermissions(); if (p.speechRecognition !== 'granted') p = await SR.requestPermissions();
+    if (p.speechRecognition !== 'granted') throw 'perm';
+    try { const r = await SR.start({ language: SR_LANG[S.lang], maxResults: 1, popup: false, partialResults: false }); if (r?.matches?.[0]) return r.matches[0]; } catch { /* тишина или сбой */ }
+    throw 'silent';
+  }
+  if (!WebSR) throw 'none';
+  return new Promise((res, rej) => {
+    webRec = new WebSR(); webRec.lang = SR_LANG[S.lang];
+    webRec.onresult = e => res(e.results[0][0].transcript);
+    webRec.onerror = e => rej(e.error === 'not-allowed' ? 'perm' : e.error === 'service-not-allowed' || e.error === 'network' || e.error === 'language-not-supported' ? 'none' : 'silent');
+    webRec.onend = () => rej('silent'); webRec.start();
+  });
+}
+const stopListen = () => { try { if (SR) SR.stop().catch(() => {}); else webRec && webRec.abort(); } catch { /* уже остановлено */ } };
+const KINDS = [['task', 'kTask'], ['buy', 'kBuy'], ['food', 'kFood'], ['expense', 'kExp'], ['income', 'kInc'], ['debt', 'kDebt']];
+function voiceSheet() {
+  let kind = '', manual = false, r = null, foods = [], alive = true, busy = false;
+  sheet(`<h4>${t('vTitle')}</h4><button class="mic-big" id="vMic">${ICON.mic}</button><div class="v-st" id="vSt"></div>
+    <div class="field"><textarea class="input" id="vText" rows="2" placeholder="${esc(t('vPh'))}"></textarea></div>
+    <div class="hint" id="vHint">${esc(t('vHint'))}</div>
+    <div id="vOut" class="hidden"><div class="field"><label>${t('vKind')}</label><div class="chips-pick">${KINDS.map(([v, k]) => `<button type="button" data-v="${v}">${t(k)}</button>`).join('')}</div></div><div class="v-prev" id="vPrev"></div></div>
+    <div class="actions"><button class="btn ghost" id="vEdit">${t('vEdit')}</button><button class="btn" id="vSave">${t('save')}</button></div>`, (el, close) => {
+    const q = x => el.querySelector(x), end = () => { alive = false; stopListen(); close(); };
+    const problem = () => kind === 'food' ? (foods.length ? '' : t('vNeedName')) : ['expense', 'income', 'debt'].includes(kind) && !r.amount ? t('vNeedSum') : ['task', 'buy', 'debt'].includes(kind) && !r.title ? t('vNeedName') : '';
+    const draw = () => {
+      const text = q('#vText').value.trim(), has = !!text;
+      q('#vOut').classList.toggle('hidden', !has); q('#vHint').classList.toggle('hidden', has);
+      q('#vSave').disabled = q('#vEdit').disabled = !has; if (!has) return;
+      r = VOICE.parse(text, todayIso(), S.lang);
+      foods = VOICE.findProducts(text, S.products.map(p => ({ id: p.id, names: p.name ? [p.name] : Object.values(p.names) })));
+      if (!manual) kind = r.kind === 'buy' && foods.length && !r.amount && !r.date ? 'food' : r.kind;
+      el.querySelectorAll('.chips-pick button').forEach(b => b.classList.toggle('on', b.dataset.v === kind));
+      const bits = kind === 'food' ? [foods.map(id => prodName(S.products.find(p => p.id === id))).join(', ')]
+        : [r.title, r.amount && kind !== 'task' ? fmtMoney(r.amount) : '', kind === 'expense' || kind === 'buy' ? catName(catById(r.cat) || catById('other')) : '', kind === 'debt' ? t(r.dir === 'in' ? 'owedToMe' : 'iOwe') : '',
+          r.date ? fmtDate(r.date) : kind === 'buy' || kind === 'debt' ? '' : fmtDate(todayIso()), kind === 'task' || kind === 'buy' ? r.time : ''];
+      const bad = problem();
+      q('#vPrev').innerHTML = bits.filter(Boolean).map((b, i) => i ? `<span>${esc(b)}</span>` : `<b>${esc(b)}</b>`).join('') + (bad ? `<div class="err">${bad}</div>` : '');
+      q('#vSave').disabled = !!bad;
+    };
+    const go = async () => {
+      if (busy) { stopListen(); return; }
+      busy = true; q('#vMic').classList.add('on'); q('#vSt').textContent = t('vListen');
+      let msg = '';
+      try { const x = await listen(); if (alive) { q('#vText').value = x; manual = false; } }
+      catch (e) { msg = t({ none: 'vNoMic', perm: 'vNoPerm' }[e] || 'vNotHeard'); }
+      busy = false; if (!alive) return;
+      q('#vMic').classList.remove('on'); q('#vSt').textContent = msg; draw();
+    };
+    q('#vMic').onclick = go; q('#vText').oninput = draw;
+    q('.chips-pick').onclick = e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.v; manual = true; draw(); } };
+    q('#vSave').onclick = () => { end(); voiceApply(kind, r, foods, true); };
+    q('#vEdit').onclick = () => { end(); voiceApply(kind, r, foods, false); };
+    draw(); go();
+  }, () => { alive = false; stopListen(); });
+}
+function voiceApply(kind, r, foods, save) {
+  const cat = catById(r.cat) ? r.cat : 'other', plan = { date: r.date || (r.time ? todayIso() : ''), time: r.time, remind: r.time || r.remind ? '0' : '', repeat: '' };
+  if (kind === 'food') {
+    if (!save || !foods.length) { foodSeg = 'list'; setTab('food'); return addToListSheet(); }
+    const list = S.products.filter(p => foods.includes(p.id)); list.forEach(p => setInList(p, true));
+    persist(); foodSeg = 'list'; setTab('food'); toast(t('vFoodAdded', list.map(prodName).join(', '))); return;
+  }
+  if (kind === 'task') {
+    plan.date = plan.date || todayIso(); setTab('tasks');
+    if (!save) return taskForm(null, plan.date, { ...plan, titles: [r.title] });
+    const x = { id: uid(), done: false, title: r.title, priority: 'mid', note: '', ...plan };
+    S.tasks.unshift(x); persist(); render(); toast(t('tSavedTask', x.title)); return afterPlan(x);
+  }
+  if (kind === 'buy') {
+    setTab('buy'); const pre = { title: r.title, price: r.amount || '', cat, priority: 'mid', note: '', ...plan };
+    if (!save) return buyForm(null, pre);
+    const x = { id: uid(), bought: false, ...pre }; S.buys.unshift(x); persist(); render(); toast(t('tSavedBuy', x.title)); return afterPlan(x);
+  }
+  const date = r.date || todayIso();
+  if (kind === 'expense') {
+    const pre = { title: r.title, amount: r.amount || '', cat, date }; monthCursor = { y: +date.slice(0, 4), m: +date.slice(5, 7) - 1 };
+    if (!save) return expenseForm(null, pre);
+    S.expenses.unshift({ id: uid(), ...pre }); persist(); setMoneySeg('exp'); return toast(limitWarn(cat, date) || t('tSavedExp', fmtMoney(r.amount)));
+  }
+  if (kind === 'income') {
+    const pre = { title: r.title, amount: r.amount || '', date }; monthCursor = { y: +date.slice(0, 4), m: +date.slice(5, 7) - 1 }; setMoneySeg('inc');
+    if (!save) return incomeForm(null, pre);
+    S.incomes.unshift({ id: uid(), ...pre }); persist(); render(); return toast(t('tSavedInc', fmtMoney(r.amount)));
+  }
+  const pre = { title: r.title, amount: r.amount || '', dir: r.dir, date: r.date, remind: '', note: '' }; setMoneySeg('debt');
+  if (!save) return debtForm(null, pre);
+  S.debts.unshift({ id: uid(), created: todayIso(), paid: [], closed: false, ...pre }); persist(); render(); toast(t('tDebtSaved', pre.title));
+}
+
 /* ================= COMMON ================= */
 const empty = (ico, key) => `<div class="empty"><div class="big">${ico}</div>${t(key)}</div>`;
 async function delItem(coll, item, label) {
@@ -1883,10 +2003,12 @@ function render() {
   if (tab === 'food' && foodSeg === 'prices') filterPrices();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#fab').classList.toggle('hidden', tab === 'settings');
+  $('#mic').classList.toggle('hidden', tab === 'settings'); $('#mic').title = t('vTitle');
 }
 function setTab(x) { tab = x; localStorage.setItem(KEY + '.tab', x); scrollTo(0, 0); render(); }
 
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
+$('#mic').innerHTML = ICON.mic; $('#mic').onclick = voiceSheet;
 $('#fab').onclick = () => FORM[tab] && FORM[tab]();
 
 /* перетаскивание задач: удержать карточку ~0,4 с и вести вверх/вниз */

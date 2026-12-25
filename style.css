@@ -369,3 +369,18 @@ svg.go{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;flex:
 .cd i.d,.cal-leg i.d{background:var(--amber)}
 .cal-grid.big button.sel .cd i{background:#fff}
 .crow.ghost{opacity:.65;cursor:pointer}
+/* ввод голосом */
+.fab.mic{bottom:152px;width:46px;height:46px;right:24px;border-radius:50%;background:var(--card);color:var(--accent);border:1.5px solid var(--line);display:grid;place-items:center}
+.fab.mic.hidden{display:none}
+.fab.mic svg,.mic-big svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic-big{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--accent);color:#fff;margin:4px auto 8px}
+.mic-big svg{width:34px;height:34px}
+.mic-big.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent-soft)}100%{box-shadow:0 0 0 22px transparent}}
+.v-st{text-align:center;color:var(--muted);font-size:14px;min-height:20px;margin-bottom:8px}
+#vText{min-height:62px;resize:none}
+.v-prev{display:flex;flex-wrap:wrap;gap:4px 10px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.v-prev b,.v-prev .err{width:100%}
+.v-prev span{color:var(--muted)}
+.btn:disabled{opacity:.45}
+main{padding-bottom:170px}

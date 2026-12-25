@@ -1,6 +1,6 @@
 // Kundalik service worker: сеть в приоритете, кэш — для офлайна.
-const CACHE = 'kundalik-1.6.0';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'kundalik-1.7.0';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'voice.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
