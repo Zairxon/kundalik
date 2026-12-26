@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -27,7 +27,9 @@ const T = {
   hMore:        {ru:'Ещё %s', uzc:'Яна %s та', uzl:'Yana %s ta', en:'%s more'},
   hLate:        {ru:'Просрочено: %s', uzc:'Муддати ўтган: %s', uzl:"Muddati o'tgan: %s", en:'Overdue: %s'},
   hAddTask:     {ru:'Добавить задачу', uzc:'Вазифа қўшиш', uzl:"Vazifa qo'shish", en:'Add a task'},
-  hSpentM:      {ru:'Потрачено за месяц', uzc:'Бу ой сарфланди', uzl:'Bu oy sarflandi', en:'Spent this month'},
+  hRecords:     {ru:'Все записи', uzc:'Барча ёзувлар', uzl:'Barcha yozuvlar', en:'All records'},
+  hLimit:       {ru:'Лимит %s', uzc:'Лимит %s', uzl:'Limit %s', en:'Limit %s'},
+  hLess:        {ru:'Свернуть', uzc:'Йиғиш', uzl:"Yig'ish", en:'Show less'},
   hDays:        {ru:'Расходы за 7 дней', uzc:'7 кунлик харажатлар', uzl:'7 kunlik xarajatlar', en:'Spending over 7 days'},
   hNoDays:      {ru:'За 7 дней расходов нет', uzc:'7 кунда харажат йўқ', uzl:"7 kunda xarajat yo'q", en:'No spending in 7 days'},
   hAvg:         {ru:'Выполнено в среднем %s%', uzc:'Ўртача %s% бажарилди', uzl:"O'rtacha %s% bajarildi", en:'%s% done on average'},
@@ -209,7 +211,6 @@ const T = {
   goalsTitle:   {ru:'Долгосрочные планы', uzc:'Узоқ муддатли режалар', uzl:'Uzoq muddatli rejalar', en:'Long-term plans'},
   tasksTitle:   {ru:'Краткосрочные планы', uzc:'Қисқа муддатли режалар', uzl:'Qisqa muddatli rejalar', en:'Short-term plans'},
   buyTitle:     {ru:'Плановые покупки', uzc:'Режалаштирилган харидлар', uzl:'Rejalashtirilgan xaridlar', en:'Planned purchases'},
-  moneyTitle:   {ru:'Расходы по категориям', uzc:'Тоифалар бўйича харажатлар', uzl:"Toifalar bo'yicha xarajatlar", en:'Expenses by category'},
   updateAvailable:{ru:'Есть обновление', uzc:'Янгиланиш бор', uzl:'Yangilanish bor', en:'Update available'},
   updateNow:    {ru:'Обновить', uzc:'Янгилаш', uzl:'Yangilash', en:'Update'},
   checkUpdate:  {ru:'Проверить обновления', uzc:'Янгиланишни текшириш', uzl:'Yangilanishni tekshirish', en:'Check for updates'},
@@ -1027,16 +1028,7 @@ function renderHome() {
     ${rows.length ? clist(rows.slice(0, 5), x => taskRow(x, x.date < td, null)) : ''}
     ${more > 0 ? `<button class="h-more" data-go="tasks:today">${t('hMore', more)}</button>` : ''}`;
   const habits = S.habits.filter(h => habitOn(h, td));
-  // деньги
-  const key = td.slice(0, 7), mon = inMonth(S.expenses, key), total = sumOf(mon), income = sumOf(inMonth(S.incomes, key)), left = income - total;
-  const days = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(td, -i); return { d, v: sumOf(S.expenses.filter(e => e.date === d)) }; }), max = Math.max(...days.map(x => x.v));
-  const limits = S.cats.filter(c => c.limit).map(c => ({ c, v: sumOf(mon.filter(e => e.cat === c.id)) })).filter(r => r.v >= r.c.limit * 0.8).sort((a, b) => b.v / b.c.limit - a.v / a.c.limit);
-  const money = `<div class="card"><div class="h-tap" data-go="money:exp"><div><small>${t('hSpentM')}</small><div class="total">${fmtMoney(total)}</div></div>${ICON.right.replace('<svg', '<svg class="go"')}</div>
-      ${income ? `<div class="cat-row h-left"><span>${t(left < 0 ? 'overShort' : 'leftShort')}</span><span class="${left < 0 ? 'over' : 'good-t'}">${fmtMoney(Math.abs(left))}</span></div>` : ''}
-      ${limits.map(({ c, v }) => `<div class="cat-line" data-go="money:exp"><div class="cat-row"><span><span class="dot" style="background:${c.color}"></span>${esc(catName(c))}</span><span class="${v > c.limit ? 'over' : 'near'}">${fmtMoney(v)}<small> / ${fmtNum(c.limit)}</small></span></div>
-        <div class="bar"><i class="${v > c.limit ? 'over' : 'near'}" style="width:${Math.min(100, v / c.limit * 100)}%"></i></div></div>`).join('')}
-      <div class="sep"></div>${max ? `<div class="note">${t('hDays')}</div><div class="mbars h-bars">${days.map(x => `<button data-goday="${x.d}" class="${x.d === td ? 'on' : ''}" title="${fmtDate(x.d)}: ${fmtMoney(x.v)}"><span class="mv">${shortNum(x.v)}</span>
-        <span class="mb"><i style="height:${x.v / max * 100}%"></i></span><small>${WD_SHORT[S.lang][wdOf(x.d)]}</small></button>`).join('')}</div>` : `<div class="note">${t('hNoDays')}</div>`}</div>`;
+  const money = moneyCard();
   // плитки разделов
   const goals = S.goals.filter(g => !g.doneAt), avg = goals.length ? Math.round(goals.reduce((s, g) => s + (g.progress || 0), 0) / goals.length) : 0;
   const buys = S.buys.filter(b => !b.bought), bsum = sumOf(buys.map(b => ({ amount: b.price })));
@@ -1054,16 +1046,45 @@ function renderHome() {
     .sort((a, b) => a[0].date.localeCompare(b[0].date) || (a[0].time || '99').localeCompare(b[0].time || '99'));
   return `<h3 class="day-h h-first"><span>${t('todayTitle')}</span><button class="h-all" data-go="tasks:list">${t('hAll')}</button></h3>${tasks}
     ${habits.length ? `<h3>${t('habitsTitle')}</h3><div class="hab-chips">${habits.map(h => `<button data-habit="${h.id}" data-hd="${td}" class="${h.log[td] ? 'on' : ''}">${h.log[td] ? ICON.ok : ''}${esc(h.title)}</button>`).join('')}</div>` : ''}
-    <h3>${t('tabMoney')}</h3>${money}${tiles}
+    <h3 class="day-h"><span>${t('tabMoney')}</span><button class="h-all" data-go="money:exp">${t('hRecords')}</button></h3>${money}${tiles}
     ${soon.length ? `<h3>${t('hSoon')}</h3>${clist(soon.slice(0, 6), ([x, f]) => f(x))}${soon.length > 6 ? `<button class="h-more" data-go="tasks:cal">${t('hMore', soon.length - 6)}</button>` : ''}` : ''}`;
 }
+// единственная сводка по расходам: месяц, остаток, категории с лимитами, последние 7 дней
+let allCats = false;
+function moneyCard() {
+  const td = todayIso(), key = monthKey(monthCursor.y, monthCursor.m), list = inMonth(S.expenses, key);
+  const total = sumOf(list), income = sumOf(inMonth(S.incomes, key)), left = income - total;
+  const cats = [...S.cats, null].map(c => {
+    const v = sumOf(list.filter(e => c ? e.cat === c.id : !catById(e.cat))), lim = c?.limit;
+    return { c, v, lim, st: !lim ? '' : v > lim ? 'over' : v >= lim * 0.8 ? 'near' : '' };
+  }).filter(r => r.v || (r.lim && key === td.slice(0, 7))).sort((a, b) => b.v - a.v);
+  const color = c => c?.color || '#999';
+  // первые пять; категории на пределе лимита видны всегда
+  const shown = allCats || cats.length <= 6 ? cats : cats.filter((r, i) => i < 5 || r.st), hidden = cats.length - shown.length;
+  const row = ({ c, v, lim, st }) => `<div class="m-cat" ${c ? `data-limit="${c.id}"` : ''}><span class="dot" style="background:${color(c)}"></span><span class="m-n">${esc(catName(c))}</span>
+      <small>${total ? Math.round(v / total * 100) : 0}%</small><b class="${st}">${fmtMoney(v)}</b>
+      ${lim ? `<span class="m-lim"><span class="bar"><i class="${st}" style="width:${Math.min(100, v / lim * 100)}%;background:${color(c)}"></i></span><small class="${st}">${t('hLimit', fmtNum(lim))}</small></span>` : ''}</div>`;
+  const days = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(td, -i); return { d, v: sumOf(S.expenses.filter(e => e.date === d)) }; }), max = Math.max(...days.map(x => x.v));
+  const week = key !== td.slice(0, 7) ? '' : `<div class="sep"></div>` + (max ? `<div class="note">${t('hDays')}</div><div class="mbars h-bars">${days.map(x => `<button data-goday="${x.d}" class="${x.d === td ? 'on' : ''}" title="${fmtDate(x.d)}: ${fmtMoney(x.v)}"><span class="mv">${shortNum(x.v)}</span>
+        <span class="mb"><i style="height:${x.v / max * 100}%"></i></span><small>${WD_SHORT[S.lang][wdOf(x.d)]}</small></button>`).join('')}</div>` : `<div class="note">${t('hNoDays')}</div>`);
+  return `<div class="card m-card">${monthNav()}
+    <div class="m-sum"><div><small>${t('monthTotal')}</small><div class="total">${fmtMoney(total)}</div></div>
+      ${income ? `<div class="m-left"><small>${t(left < 0 ? 'overShort' : 'leftShort')}</small><b class="${left < 0 ? 'over' : 'good-t'}">${fmtMoney(Math.abs(left))}</b><small>${t('incomeShort')}: ${fmtMoney(income)}</small></div>` : ''}</div>
+    ${total ? `<div class="m-stack">${cats.filter(r => r.v).map(r => `<i style="flex:${r.v} 1 0;background:${color(r.c)}" title="${esc(catName(r.c))}: ${fmtMoney(r.v)}"></i>`).join('')}</div>` : `<div class="note">${t('emptyMoney')}</div>`}
+    ${shown.map(row).join('')}
+    ${hidden || allCats && cats.length > 6 ? `<button class="h-more" data-allcats>${hidden ? t('hMore', hidden) : t('hLess')}</button>` : ''}
+    ${cats.length ? `<div class="note">${t('limitTap')}</div>` : `<button class="btn ghost small" data-limit="">${t('limitAdd')}</button>`}${week}</div>`;
+}
 function homeClick(e) {
+  const lm = e.target.closest('[data-limit]');
+  if (lm) { limitForm(catById(lm.dataset.limit)); return true; }
+  if (e.target.closest('[data-allcats]')) { allCats = !allCats; render(); return true; }
   const gd = e.target.closest('[data-goday]');
   if (gd) { calSel = gd.dataset.goday; calCur = null; taskSeg = 'cal'; setTab('tasks'); return true; }
   const go = e.target.closest('[data-go]');
   if (!go) return taskClick(e);
   const [to, seg] = go.dataset.go.split(':');
-  if (to === 'money') { const d = new Date(); monthCursor = { y: d.getFullYear(), m: d.getMonth() }; moneySeg = seg; }
+  if (to === 'money') moneySeg = seg; // открываем тот же месяц, что на карточке
   if (to === 'food') foodSeg = seg;
   if (to === 'tasks') taskSeg = seg;
   setTab(to); return true;
@@ -1423,8 +1444,6 @@ function toggleDebt(d) {
 function moneyClick(e) {
   const sg = e.target.closest('[data-seg]');
   if (sg) { setMoneySeg(sg.dataset.seg); return true; }
-  const lm = e.target.closest('[data-limit]');
-  if (lm) { limitForm(catById(lm.dataset.limit)); return true; }
   const gm = e.target.closest('[data-gomonth]');
   if (gm) { const [y, m] = gm.dataset.gomonth.split('-'); monthCursor = { y: +y, m: +m - 1 }; render(); return true; }
   const id = e.target.closest('[data-id]')?.dataset.id;
@@ -1443,23 +1462,12 @@ const byDateDesc = (a, b) => b.date.localeCompare(a.date);
 function renderMoney() {
   const seg = [['exp', 'segExp'], ['inc', 'segInc'], ['debt', 'segDebt'], ['cmp', 'segCmp']]
     .map(([v, k]) => `<button data-seg="${v}" class="${moneySeg === v ? 'on' : ''}">${t(k)}</button>`).join('');
-  const [title, fn] = { inc: ['incTitle', renderIncomes], debt: ['debtTitle', renderDebts], cmp: ['cmpTitle', renderCompare] }[moneySeg] || ['moneyTitle', renderExpenses];
+  const [title, fn] = { inc: ['incTitle', renderIncomes], debt: ['debtTitle', renderDebts], cmp: ['cmpTitle', renderCompare] }[moneySeg] || ['tabMoney', renderExpenses];
   return `<h2>${t(title)}</h2><div class="seg">${seg}</div>${fn()}`;
 }
 function renderExpenses() {
   const key = monthKey(monthCursor.y, monthCursor.m);
   const list = inMonth(S.expenses, key).sort(byDateDesc);
-  const total = sumOf(list), income = sumOf(inMonth(S.incomes, key));
-  const byCat = {};
-  list.forEach(e => { const k = catById(e.cat) ? e.cat : '_none'; byCat[k] = (byCat[k] || 0) + (+e.amount || 0); });
-  S.cats.forEach(c => { if (c.limit && !byCat[c.id]) byCat[c.id] = 0; });
-  const rows = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, sum]) => {
-    const c = catById(id), lim = c?.limit, pct = lim ? Math.min(100, sum / lim * 100) : total ? sum / total * 100 : 0;
-    const st = !lim ? '' : sum > lim ? 'over' : sum >= lim * 0.8 ? 'near' : '';
-    return `<div class="cat-line" ${c ? `data-limit="${id}"` : ''}><div class="cat-row"><span><span class="dot" style="background:${c?.color || '#999'}"></span>${esc(catName(c))}</span>
-      <span class="${st}">${fmtMoney(sum)}${lim ? `<small> / ${fmtNum(lim)}</small>` : ` · ${Math.round(pct)}%`}</span></div>
-      <div class="bar"><i class="${st}" style="width:${pct}%;background:${c?.color || '#999'}"></i></div></div>`;
-  }).join('');
   const item = e => {
     const c = catById(e.cat);
     return `<div class="crow item" data-id="${e.id}">
@@ -1468,12 +1476,7 @@ function renderExpenses() {
     <b class="cprice">${fmtMoney(e.amount)}</b>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
   };
-  const left = income - total;
-  return `${monthNav()}
-    <div class="card"><div class="meta" style="color:var(--muted);font-size:14px">${t('monthTotal')}</div><div class="total">${fmtMoney(total)}</div>
-      ${income ? `<div class="cat-row"><span>${t('incomeShort')}</span><span>${fmtMoney(income)}</span></div><div class="cat-row"><span>${t(left < 0 ? 'overShort' : 'leftShort')}</span><span class="${left < 0 ? 'over' : 'good-t'}">${fmtMoney(Math.abs(left))}</span></div><div class="sep"></div>` : ''}
-      ${rows}<div class="note">${rows ? t('limitTap') : ''}</div>${rows ? '' : `<button class="btn ghost small" data-limit="">${t('limitAdd')}</button>`}</div>
-    ${list.length ? `<h3>${t('records')} · ${list.length}</h3>${clist(list, item)}` : `<div class="empty"><div class="big">💸</div>${t('emptyMoney')}</div>`}`;
+  return `${monthNav()}${list.length ? `<h3 class="debt-h m-rec"><span>${t('records')} · ${list.length}</span><b>${fmtMoney(sumOf(list))}</b></h3>${clist(list, item)}` : `<div class="empty"><div class="big">💸</div>${t('emptyMoney')}</div>`}`;
 }
 function renderIncomes() {
   const list = inMonth(S.incomes, monthKey(monthCursor.y, monthCursor.m)).sort(byDateDesc);
@@ -2179,7 +2182,9 @@ function render() {
   $('#fab').classList.toggle('hidden', tab === 'settings');
   $('#mic').classList.toggle('hidden', tab === 'settings'); $('#mic').title = t('vTitle'); $('#gear').title = t('tabSettings');
 }
-function setTab(x) { tab = x; scrollTo(0, 0); render(); }
+function setTab(x) {
+  if (x === 'home' && tab !== 'home') { const d = new Date(); monthCursor = { y: d.getFullYear(), m: d.getMonth() }; allCats = false; }
+  tab = x; scrollTo(0, 0); render(); }
 
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
 $('#gear').onclick = () => setTab(tab === 'settings' ? 'home' : 'settings');

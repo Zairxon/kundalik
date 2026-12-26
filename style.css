@@ -408,9 +408,6 @@ main{padding-bottom:170px}
 .h-dt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .h-dt small{font-size:13px;font-weight:600}
 .h-dt .btn{margin-top:4px}
-.h-tap{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-.h-tap small{color:var(--muted);font-size:14px}
-.h-left{margin-top:4px}
 .h-bars{margin-top:6px}
 .h-bars .mb{height:64px}
 .h-bars .mb i{width:18px}
@@ -432,3 +429,22 @@ main{padding-bottom:170px}
 .g-plan{border-top:1px solid var(--line)}
 .g-plan .name{font-weight:500}
 .g-add{display:block;width:100%;text-align:left;color:var(--accent);font-weight:600;font-size:14.5px;padding:10px 2px;border-top:1px solid var(--line)}
+/* сводка расходов на главной */
+.m-card .month-nav{margin:-4px -8px 4px}
+.m-card .month-nav b{font-size:15.5px}
+.m-sum{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 12px;flex-wrap:wrap}
+.m-card small{color:var(--muted);font-size:13px}
+.m-left{display:flex;flex-direction:column;align-items:flex-end;text-align:right;margin-left:auto}
+.m-left b{font-size:16px}
+.m-stack{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.m-stack i{min-width:3px}
+.m-cat{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:7px 0;font-size:14.5px;cursor:pointer}
+.m-cat .dot{margin:0;flex:none}
+.m-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-cat>b{min-width:104px;text-align:right;font-weight:600;white-space:nowrap}
+.m-lim{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding-left:18px}
+.m-lim .bar{flex:1;height:5px;margin:0}
+.m-lim small{white-space:nowrap;min-width:104px;text-align:right}
+.m-lim small.near{color:var(--amber)}
+.m-card .h-more{margin:0;padding:6px}
+.m-rec b{color:var(--ink);text-transform:none}
