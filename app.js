@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -12,6 +12,16 @@ const LANGS = [
   ['en', 'English'],
 ];
 const T = {
+  gPlan:        {ru:'План действий', uzc:'Ҳаракат режаси', uzl:'Harakat rejasi', en:'Action plan'},
+  gMakePlan:    {ru:'Составить план действий', uzc:'Ҳаракат режасини тузиш', uzl:'Harakat rejasini tuzish', en:'Make an action plan'},
+  gAddStep:     {ru:'Добавить шаг', uzc:'Қадам қўшиш', uzl:"Qadam qo'shish", en:'Add a step'},
+  gMoreStep:    {ru:'Ещё шаг', uzc:'Яна қадам', uzl:'Yana qadam', en:'One more step'},
+  gStepPh:      {ru:'Например: сделать ремонт', uzc:'Масалан: таъмирлаш', uzl:"Masalan: ta'mirlash", en:'For example: do the repairs'},
+  gSteps:       {ru:'Шаги', uzc:'Қадамлар', uzl:'Qadamlar', en:'Steps'},
+  gNewStep:     {ru:'Новый шаг', uzc:'Янги қадам', uzl:'Yangi qadam', en:'New step'},
+  gEditStep:    {ru:'Изменить шаг', uzc:'Қадамни таҳрирлаш', uzl:'Qadamni tahrirlash', en:'Edit step'},
+  gHint:        {ru:'Прогресс считается по отмеченным шагам. Шаг с датой появится и в задачах на этот день.', uzc:'Бажарилиши белгиланган қадамлар бўйича ҳисобланади. Санаси бор қадам шу куннинг вазифаларида ҳам кўринади.', uzl:"Bajarilishi belgilangan qadamlar bo'yicha hisoblanadi. Sanasi bor qadam shu kunning vazifalarida ham ko'rinadi.", en:'Progress is counted from ticked steps. A step with a date also appears in the tasks for that day.'},
+  gDelPlan:     {ru:'Удалить цель «%s» вместе с планом (шагов: %n)? Это действие нельзя отменить.', uzc:'«%s» мақсади режаси билан бирга ўчирилсинми (қадамлар: %n)? Буни қайтариб бўлмайди.', uzl:"«%s» maqsadi rejasi bilan birga o'chirilsinmi (qadamlar: %n)? Buni qaytarib bo'lmaydi.", en:'Delete the goal “%s” with its plan (steps: %n)? This cannot be undone.'},
   tabHome:      {ru:'Главная', uzc:'Асосий', uzl:'Asosiy', en:'Home'},
   hAll:         {ru:'Все задачи', uzc:'Барча вазифалар', uzl:'Barcha vazifalar', en:'All tasks'},
   hMore:        {ru:'Ещё %s', uzc:'Яна %s та', uzl:'Yana %s ta', en:'%s more'},
@@ -513,7 +523,7 @@ function normalize() {
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch { S = freshState(); }
 normalize();
-const persist = () => { localStorage.setItem(KEY, JSON.stringify(S)); afterPersist(); };
+const persist = () => { syncGoals(); localStorage.setItem(KEY, JSON.stringify(S)); afterPersist(); };
 let tab = 'home'; // приложение всегда открывается с дашборда
 let monthCursor = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
 
@@ -700,23 +710,25 @@ function openForm({ title, fields, onSave, onDelete, onCancel, onChange, check }
       if (chip) { vals[chip.parentElement.dataset.k] = chip.dataset.v; refresh(); }
     });
     // список однотипных строк (несколько задач сразу)
+    const hideBy = f => f.hides && el.querySelector(`[data-f="${f.hides}"]`)?.classList.toggle('hidden', vals[f.key].some(v => v.trim()));
     const drawList = (key, focusIdx) => {
       const f = fields.find(f => f.key === key), box = el.querySelector(`.multi[data-k="${key}"]`);
-      box.innerHTML = vals[key].map((v, i) => `<div class="multi-row"><span class="multi-n">${i + 1}</span><input class="input" data-li="${i}" value="${esc(v)}" placeholder="${esc(f.placeholder || '')}" enterkeyhint="next">
+      box.innerHTML = vals[key].map((v, i) => `<div class="multi-row"><span class="multi-n">${f.marks && f.marks[i] ? '✓' : i + 1}</span><input class="input" data-li="${i}" value="${esc(v)}" placeholder="${esc(f.placeholder || '')}" enterkeyhint="next">
         ${vals[key].length > 1 ? `<button type="button" class="icon-btn" data-rmrow="${i}">${ICON.del}</button>` : ''}</div>`).join('');
+      hideBy(f);
       if (focusIdx != null) box.querySelector(`[data-li="${focusIdx}"]`)?.focus();
     };
     fields.filter(f => f.type === 'list').forEach(f => {
       drawList(f.key);
       const box = el.querySelector(`.multi[data-k="${f.key}"]`);
-      box.addEventListener('input', e => { const i = e.target.dataset.li; if (i != null) vals[f.key][+i] = e.target.value; });
+      box.addEventListener('input', e => { const i = e.target.dataset.li; if (i != null) { vals[f.key][+i] = e.target.value; hideBy(f); } });
       box.addEventListener('keydown', e => {
         const i = e.target.dataset.li; if (i == null || e.key !== 'Enter') return;
         e.preventDefault();
         if (+i === vals[f.key].length - 1) { if (!e.target.value.trim()) return; vals[f.key].push(''); drawList(f.key, +i + 1); }
         else box.querySelector(`[data-li="${+i + 1}"]`).focus();
       });
-      box.addEventListener('click', e => { const b = e.target.closest('[data-rmrow]'); if (!b) return; vals[f.key].splice(+b.dataset.rmrow, 1); drawList(f.key); });
+      box.addEventListener('click', e => { const b = e.target.closest('[data-rmrow]'); if (!b) return; const i = +b.dataset.rmrow; vals[f.key].splice(i, 1); [f.ids, f.marks].forEach(a => a && a.splice(i, 1)); drawList(f.key); });
       el.querySelector(`[data-addrow="${f.key}"]`).addEventListener('click', () => { vals[f.key].push(''); drawList(f.key, vals[f.key].length - 1); });
     });
     el.querySelectorAll('input[data-k],textarea[data-k]').forEach(inp => inp.addEventListener('input', () => {
@@ -912,24 +924,58 @@ async function exportBackup() {
 const bkLabel = () => { const [d, h] = lastBackup().split(' '); return localStorage.getItem(KEY + '.bkErr') ? t('bkFail') : d ? t('bkLast', fmtDate(d) + ' ' + h) : t('bkNever'); };
 
 /* ================= GOALS ================= */
+// план действий: шаги цели — это задачи с полем goal; go — место в плане
+const stepsOf = g => S.tasks.filter(x => x.goal === g.id).sort((a, b) => (a.go ?? 0) - (b.go ?? 0));
+const goalOf = x => x.goal && S.goals.find(g => g.id === x.goal);
+// у цели с планом прогресс считается по шагам
+function syncGoals() {
+  S.goals.forEach(g => {
+    const st = stepsOf(g); if (!st.length) return;
+    const n = st.filter(x => x.done).length;
+    g.progress = Math.floor(n / st.length * 100);
+    if (n < st.length) g.doneAt = null;
+    else if (!g.doneAt) { g.doneAt = todayIso(); delete g.folded; setTimeout(() => toast(t('tGoalDone', g.title))); }
+  });
+}
+function addSteps(g, titles, rest = {}) {
+  let go = Math.max(-1, ...stepsOf(g).map(x => x.go ?? 0)), first;
+  titles.forEach(title => { const x = { id: uid(), done: false, date: '', priority: 'mid', note: '', ...rest, title, goal: g.id, go: ++go }; first = first || x; S.tasks.push(x); });
+  delete g.folded; return first;
+}
 function goalForm(g) {
+  const st = g ? stepsOf(g) : [], ids = st.map(x => x.id);
   openForm({
     title: g ? t('editGoal') : t('newGoal'),
     fields: [
       { key: 'title', type: 'text', label: t('fName'), value: g?.title, required: true },
-      { key: 'note', type: 'textarea', label: t('fNote'), value: g?.note },
+      { key: 'plan', type: 'list', label: t('gPlan'), value: st.map(x => x.title), ids, marks: st.map(x => x.done), hides: 'progress', addLabel: t('gMoreStep'), placeholder: t('gStepPh') },
+      { key: 'ph', type: 'hint', label: t('gHint') },
       { key: 'deadline', type: 'date', label: t('fDeadline'), value: g?.deadline },
       { key: 'progress', type: 'range', label: t('fProgress'), value: g?.progress ?? 0 },
+      { key: 'note', type: 'textarea', label: t('fNote'), value: g?.note },
     ],
-    onSave: v => {
+    onSave: ({ plan, ph, ...v }) => {
       if (g) Object.assign(g, v); else S.goals.unshift({ id: uid(), created: todayIso(), ...v });
-      const item = g || S.goals[0];
-      if (item.progress >= 100 && !item.doneAt) { item.doneAt = todayIso(); toast(t('tGoalDone', item.title)); }
+      const item = g || S.goals[0], names = plan.map(x => x.trim());
+      // строки с id — уже существующие шаги: переименовать; пропавшие или очищенные — удалить
+      const keep = new Set(ids.filter((id, i) => names[i]));
+      S.tasks = S.tasks.filter(x => x.goal !== item.id || keep.has(x.id));
+      ids.forEach((id, i) => { const x = S.tasks.find(x => x.id === id); if (x) x.title = names[i]; });
+      const fresh = names.slice(ids.length).filter(Boolean); if (fresh.length) addSteps(item, fresh);
+      if (stepsOf(item).length) toast(t('tSavedGoal', item.title));
+      else if (item.progress >= 100 && !item.doneAt) { item.doneAt = todayIso(); toast(t('tGoalDone', item.title)); }
       else { if (item.progress < 100) item.doneAt = null; toast(t('tSavedGoal', item.title)); }
       persist(); render();
     },
-    onDelete: g && (() => delItem('goals', g)),
+    onDelete: g && (() => delGoal(g)),
   });
+}
+async function delGoal(g) {
+  const n = stepsOf(g).length;
+  if (!n) return delItem('goals', g);
+  if (!await confirmBox({ title: t('confirmTitle'), msg: t('gDelPlan', g.title, n), ok: t('del') })) return;
+  S.tasks = S.tasks.filter(x => x.goal !== g.id); S.goals = S.goals.filter(x => x !== g);
+  persist(); render(); toast(t('tDeleted', g.title));
 }
 // узкий список: строки в одной карточке
 const clist = (a, row) => `<div class="card clist">${a.map(row).join('')}</div>`;
@@ -937,17 +983,34 @@ function renderGoals() {
   const active = S.goals.filter(g => !g.doneAt), done = S.goals.filter(g => g.doneAt);
   const card = g => {
     const late = g.deadline && !g.doneAt && g.deadline < todayIso();
-    return `<div class="crow item ${g.doneAt ? 'done' : ''}" data-id="${g.id}">
-      <div class="body"><span class="name">${esc(g.title)}</span>
+    const st = stepsOf(g), fold = g.folded ?? !!g.doneAt;
+    return `<div class="card clist goal"><div class="crow item ${g.doneAt ? 'done' : ''}" data-id="${g.id}">
+      <div class="body" ${st.length ? 'data-fold' : ''}><span class="name">${esc(g.title)}</span>
       ${g.deadline ? `<small class="${late ? 'late' : ''}">${fmtDate(g.deadline)}</small>` : ''}
       ${g.note ? `<div class="cnote">${esc(g.note)}</div>` : ''}
       <div class="progress"><i style="width:${g.progress || 0}%;${g.doneAt ? 'background:var(--green)' : ''}"></i></div></div>
-      ${g.doneAt ? '' : `<div class="qty"><button data-step="-10">−</button><span class="qv">${g.progress || 0}%</span><button data-step="10">+</button></div>`}
-      <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
+      ${st.length ? `<button class="g-cnt ${fold ? '' : 'open'}" data-fold title="${t('gPlan')}"><b>${st.filter(x => x.done).length}/${st.length}</b>${ICON.down}</button>` : g.doneAt ? '' : `<div class="qty"><button data-step="-10">−</button><span class="qv">${g.progress || 0}%</span><button data-step="10">+</button></div>`}
+      <button class="icon-btn" data-edit>${ICON.edit}</button></div>
+      ${st.length && !fold ? `<div class="g-plan">${st.map(x => taskRow(x, true, 'g' + g.id)).join('')}</div>` : ''}
+      ${g.doneAt || (st.length && fold) ? '' : `<button class="g-add" data-addstep="${g.id}">+ ${t(st.length ? 'gAddStep' : 'gMakePlan')}</button>`}</div>`;
   };
   return `<h2>${t('goalsTitle')}</h2>` + (S.goals.length ? `
-    ${active.length ? `<h3>${t('goalsActive')}</h3>${clist(active, card)}` : ''}
-    ${done.length ? `<h3>${t('goalsDone')}</h3>${clist(done, card)}` : ''}` : empty('🎯', 'emptyGoals'));
+    ${active.length ? `<h3>${t('goalsActive')}</h3>${active.map(card).join('')}` : ''}
+    ${done.length ? `<h3>${t('goalsDone')}</h3>${done.map(card).join('')}` : ''}` : empty('🎯', 'emptyGoals'));
+}
+
+function goalClick(e) {
+  const q = x => e.target.closest(x), g = S.goals.find(g => g.id === (q('[data-addstep]')?.dataset.addstep || q('[data-id]')?.dataset.id));
+  if (q('[data-addstep]')) { taskForm(null, '', { goal: g.id }); return true; }
+  if (g && q('[data-fold]')) { g.folded = !(g.folded ?? !!g.doneAt); persist(); render(); return true; }
+  const st = !g && q('[data-id]') && S.tasks.find(x => x.id === q('[data-id]').dataset.id);
+  if (st && q('[data-check]')) toggleTask(st); else if (st && q('[data-edit]')) taskForm(st);
+  return !!st;
+}
+function toggleTask(item) {
+  item.done = !item.done;
+  const next = item.done ? spawnNext('tasks', item, 'done') : (unspawn('tasks', item, 'done'), '');
+  persist(); render(); if (item.done) toast(next ? t('tNextRepeat', item.title, fmtDate(next)) : t('tTaskDone', item.title));
 }
 
 /* ================= ГЛАВНАЯ ================= */
@@ -1016,13 +1079,14 @@ function quickAdd() {
 
 /* ================= TASKS ================= */
 function taskForm(x, preDate, pre) {
+  const goal = goalOf(x || pre || {});
   openForm({
-    title: x ? t('editTask') : t('newTask'),
+    title: goal ? `${t(x ? 'gEditStep' : 'gNewStep')}: ${goal.title}` : x ? t('editTask') : t('newTask'),
     fields: [
       x ? { key: 'title', type: 'text', label: t('fName'), value: x.title, required: true }
-        : { key: 'titles', type: 'list', label: t('fTasks'), required: true, addLabel: t('addMoreTask'), placeholder: t('taskPh'), value: pre?.titles },
+        : { key: 'titles', type: 'list', label: t(goal ? 'gSteps' : 'fTasks'), required: true, addLabel: t(goal ? 'gMoreStep' : 'addMoreTask'), placeholder: t(goal ? 'gStepPh' : 'taskPh'), value: pre?.titles },
       { key: 'date', type: 'date', label: t('fDate'), value: x ? x.date : (preDate ?? todayIso()), half: 'l' },
-      ...planFields(x || pre),
+      ...planFields(x || pre).filter(f => !goal || f.key !== 'repeat'), // шаг плана не повторяется
       { key: 'rh', type: 'hint', label: t('remindNoTime') },
       { key: 'priority', type: 'priority', label: t('fPriority'), value: x?.priority },
       { key: 'note', type: 'textarea', label: t('fNote'), value: x?.note },
@@ -1034,7 +1098,8 @@ function taskForm(x, preDate, pre) {
       else {
         const titles = v.titles.map(s => s.trim()).filter(Boolean);
         const { titles: _, ...rest } = v;
-        titles.slice().reverse().forEach(title => { first = { id: uid(), done: false, ...rest, title }; setDom(first); S.tasks.unshift(first); });
+        if (goal) { first = addSteps(goal, titles, rest); }
+        else titles.slice().reverse().forEach(title => { first = { id: uid(), done: false, ...rest, title }; setDom(first); S.tasks.unshift(first); });
         toast(titles.length > 1 ? t('tSavedTasks', titles.length, v.date ? fmtDate(v.date) : t('noDateShort')) : t('tSavedTask', titles[0]));
       }
       persist(); render(); afterPlan(first);
@@ -1049,14 +1114,15 @@ const taskRow = (x, showDate, gi) => `<div class="crow item ${x.done ? 'done' : 
     <div class="body">${x.time ? `<b class="tm">${x.time}</b>` : ''}<span class="name">${esc(x.title)}</span>${planMarks(x)}
     ${!x.done && x.priority === 'high' ? `<span class="chip high">${t('prHigh')}</span>` : ''}
     ${x.date && showDate ? `<small class="${!x.done && x.date < todayIso() ? 'late' : ''}">${fmtDate(x.date)}</small>` : ''}
-    ${x.note ? `<div class="cnote">${esc(x.note)}</div>` : ''}</div>
+    ${x.goal && tab !== 'goals' && goalOf(x) ? `<div class="cnote">🎯 ${esc(goalOf(x).title)}</div>` : ''}${x.note ? `<div class="cnote">${esc(x.note)}</div>` : ''}</div>
     <button class="icon-btn" data-edit>${ICON.edit}</button></div>`;
 function renderTaskList() {
   const td = todayIso();
   // порядок внутри дня: сначала расставленные вручную (ord), потом остальные по приоритету
   const oKey = x => x.ord != null ? x.ord : x.time ? 1e8 + +x.time.replace(':', '') : 1e9 + PR_ORDER[x.priority];
   const sort = a => a.sort((p, q) => (p.date || '9').localeCompare(q.date || '9') || oKey(p) - oKey(q));
-  const open = S.tasks.filter(x => !x.done);
+  // шаги целей без даты живут только в своей цели
+  const mine = S.tasks.filter(x => x.date || !x.goal), open = mine.filter(x => !x.done);
   // как в ежедневнике: каждый будущий день — отдельный блок
   const tm = addDays(td, 1);
   const dayLabel = d => { const wd = WD_FULL[S.lang][(new Date(d + 'T00:00').getDay() + 6) % 7]; return (d === tm ? t('sTomorrow') + ' · ' : '') + wd + ', ' + fmtDate(d); };
@@ -1066,9 +1132,9 @@ function renderTaskList() {
     [t('sToday') + ' · ' + fmtDate(td), sort(open.filter(x => x.date === td)), false, td],
     ...future.map(d => [dayLabel(d), sort(open.filter(x => x.date === d)), false, d]),
     [t('sNoDate'), sort(open.filter(x => !x.date)), false, ''],
-    [t('sDone'), S.tasks.filter(x => x.done).slice(0, 30), true, null],
+    [t('sDone'), mine.filter(x => x.done).slice(0, 30), true, null],
   ];
-  return (S.tasks.length
+  return (mine.length
     ? groups.map((g, gi) => [...g, gi]).filter(g => g[1].length).map(([label, list, showDate, d, gi]) => `<h3 class="day-h"><span>${esc(label)} · ${list.length}</span>
       ${d != null ? `<button class="day-add" data-addday="${d}">+</button>` : ''}</h3>${clist(list, x => taskRow(x, showDate, label === t('sDone') ? null : gi))}`).join('')
     : empty('📝', 'emptyTasks'));
@@ -2144,11 +2210,11 @@ function dragEnd() {
   const c = drag.card; if (!c) return;
   drag.card = null; drag.justEnded = true; setTimeout(() => { drag.justEnded = false; }, 350);
   const ids = [...document.querySelectorAll(`#view [data-grp="${c.dataset.grp}"]`)].map(el => el.dataset.id);
-  ids.forEach((id, i) => { const x = S.tasks.find(x => x.id === id); if (x) x.ord = i; });
+  ids.forEach((id, i) => { const x = S.tasks.find(x => x.id === id); if (x) x[tab === 'goals' ? 'go' : 'ord'] = i; });
   persist(); render();
 }
 function pressStart(e, x, y) {
-  if (tab !== 'tasks') return;
+  if (tab !== 'tasks' && tab !== 'goals') return;
   const card = e.target.closest('[data-grp]');
   if (!card || e.target.closest('button')) return;
   drag.x0 = x; drag.y0 = y;
@@ -2165,13 +2231,14 @@ document.addEventListener('touchend', dragEnd); document.addEventListener('touch
 $('#view').addEventListener('mousedown', e => { if (e.button === 0) pressStart(e, e.clientX, e.clientY); });
 document.addEventListener('mousemove', e => pressMove(e, e.clientX, e.clientY));
 document.addEventListener('mouseup', dragEnd);
-$('#view').addEventListener('contextmenu', e => { if (tab === 'tasks' && e.target.closest('[data-grp]')) e.preventDefault(); });
+$('#view').addEventListener('contextmenu', e => { if (e.target.closest('[data-grp]')) e.preventDefault(); });
 
 $('#view').addEventListener('click', async e => {
   if (drag.justEnded) return;
   if (tab === 'food') return foodClick(e);
   if (tab === 'money' && moneyClick(e)) return;
   if (tab === 'home' && homeClick(e)) return;
+  if (tab === 'goals' && goalClick(e)) return;
   if (tab === 'tasks' && taskClick(e)) return;
   const card = e.target.closest('[data-id]');
   const item = card && S[COLL[tab]]?.find(i => i.id === card.dataset.id);
@@ -2179,11 +2246,7 @@ $('#view').addEventListener('click', async e => {
   const addDay = e.target.closest('[data-addday]');
   if (addDay) return taskForm(null, addDay.dataset.addday);
   if (e.target.closest('[data-check]') && item) {
-    if (tab === 'tasks' || tab === 'home') {
-      item.done = !item.done;
-      const next = item.done ? spawnNext('tasks', item, 'done') : (unspawn('tasks', item, 'done'), '');
-      persist(); render(); if (item.done) toast(next ? t('tNextRepeat', item.title, fmtDate(next)) : t('tTaskDone', item.title));
-    }
+    if (tab === 'tasks' || tab === 'home') toggleTask(item);
     if (tab === 'buy') toggleBought(item);
     return;
   }

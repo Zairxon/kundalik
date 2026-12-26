@@ -424,3 +424,11 @@ main{padding-bottom:170px}
 .h-add button{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:13px 10px;font-weight:600;text-align:left}
 .h-add button:hover{background:var(--accent-soft)}
 .h-add span{font-size:20px}
+/* план действий под целью */
+.goal [data-fold]{cursor:pointer}
+.g-cnt{display:flex;align-items:center;gap:4px;padding:8px 4px 8px 8px;font-size:15px;flex:none}
+.g-cnt svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;transition:transform .15s}
+.g-cnt.open svg{transform:rotate(180deg)}
+.g-plan{border-top:1px solid var(--line)}
+.g-plan .name{font-weight:500}
+.g-add{display:block;width:100%;text-align:left;color:var(--accent);font-weight:600;font-size:14.5px;padding:10px 2px;border-top:1px solid var(--line)}
