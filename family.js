@@ -64,7 +64,7 @@ function famApply(rows, sent, join) {
   });
   if (changed) {
     localStorage.setItem(KEY, JSON.stringify(S));
-    if ((tab === 'food' && foodSeg === 'list') || (tab === 'tasks' && taskSeg === 'today')) render();
+    if ((tab === 'food' && foodSeg === 'list') || (tab === 'tasks' && taskSeg === 'today') || tab === 'home') render();
     const l = news.add.length ? news.add : news.got;
     if (l.length && !join) toast(t(news.add.length ? 'fAdded' : 'fGot', news.who, l.slice(0, 3).join(', ') + (l.length > 3 ? '…' : '')));
   }
@@ -151,7 +151,7 @@ const famWho = p => { const w = fam && fam.who[famKeyOf(p)]; return w && w !== f
 let famLast = 0;
 function famLoop() {
   if (!fam || document.hidden) return;
-  const fast = (tab === 'food' && foodSeg === 'list') || (tab === 'tasks' && taskSeg === 'today');
+  const fast = (tab === 'food' && foodSeg === 'list') || (tab === 'tasks' && taskSeg === 'today') || tab === 'home';
   if (Date.now() - famLast < (famErr ? 20000 : fast ? 4000 : 30000)) return;
   famLast = Date.now(); famSync();
 }

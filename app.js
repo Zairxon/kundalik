@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -12,6 +12,23 @@ const LANGS = [
   ['en', 'English'],
 ];
 const T = {
+  tabHome:      {ru:'Главная', uzc:'Асосий', uzl:'Asosiy', en:'Home'},
+  hAll:         {ru:'Все задачи', uzc:'Барча вазифалар', uzl:'Barcha vazifalar', en:'All tasks'},
+  hMore:        {ru:'Ещё %s', uzc:'Яна %s та', uzl:'Yana %s ta', en:'%s more'},
+  hLate:        {ru:'Просрочено: %s', uzc:'Муддати ўтган: %s', uzl:"Muddati o'tgan: %s", en:'Overdue: %s'},
+  hAddTask:     {ru:'Добавить задачу', uzc:'Вазифа қўшиш', uzl:"Vazifa qo'shish", en:'Add a task'},
+  hSpentM:      {ru:'Потрачено за месяц', uzc:'Бу ой сарфланди', uzl:'Bu oy sarflandi', en:'Spent this month'},
+  hDays:        {ru:'Расходы за 7 дней', uzc:'7 кунлик харажатлар', uzl:'7 kunlik xarajatlar', en:'Spending over 7 days'},
+  hNoDays:      {ru:'За 7 дней расходов нет', uzc:'7 кунда харажат йўқ', uzl:"7 kunda xarajat yo'q", en:'No spending in 7 days'},
+  hAvg:         {ru:'Выполнено в среднем %s%', uzc:'Ўртача %s% бажарилди', uzl:"O'rtacha %s% bajarildi", en:'%s% done on average'},
+  hNoGoals:     {ru:'Поставьте первую цель', uzc:'Биринчи мақсадни қўйинг', uzl:"Birinchi maqsadni qo'ying", en:'Set your first goal'},
+  hNoBuys:      {ru:'Ничего не запланировано', uzc:'Режалаштирилмаган', uzl:'Rejalashtirilmagan', en:'Nothing planned'},
+  hNoFood:      {ru:'Список пуст', uzc:'Рўйхат бўш', uzl:"Ro'yxat bo'sh", en:'The list is empty'},
+  hNoDebts:     {ru:'Долгов нет', uzc:'Қарз йўқ', uzl:"Qarz yo'q", en:'No debts'},
+  hSoon:        {ru:'Ближайшие 7 дней', uzc:'Яқин 7 кун', uzl:'Yaqin 7 kun', en:'Next 7 days'},
+  hAddWhat:     {ru:'Что добавить?', uzc:'Нима қўшамиз?', uzl:"Nima qo'shamiz?", en:'What to add?'},
+  kGoal:        {ru:'Цель', uzc:'Мақсад', uzl:'Maqsad', en:'Goal'},
+  kHabit:       {ru:'Привычка', uzc:'Одат', uzl:'Odat', en:'Habit'},
   fTitle:       {ru:'Общий список с семьёй', uzc:'Оила билан умумий рўйхат', uzl:"Oila bilan umumiy ro'yxat", en:'Shared family list'},
   fOffer:       {ru:'Один добавил, другой сразу видит', uzc:'Бири қўшса, бошқаси дарров кўради', uzl:"Biri qo'shsa, boshqasi darrov ko'radi", en:'One adds, the other sees it right away'},
   fAbout:       {ru:'Список продуктов станет общим для семьи: что добавил или купил один, видят все. Нужен интернет. Цены, расходы, задачи и долги остаются только на вашем телефоне.', uzc:'Маҳсулотлар рўйхати оила учун умумий бўлади: бири қўшган ёки олган нарсани ҳамма кўради. Интернет керак. Нархлар, харажатлар, вазифалар ва қарзлар фақат сизнинг телефонингизда қолади.', uzl:"Mahsulotlar ro'yxati oila uchun umumiy bo'ladi: biri qo'shgan yoki olgan narsani hamma ko'radi. Internet kerak. Narxlar, xarajatlar, vazifalar va qarzlar faqat sizning telefoningizda qoladi.", en:'The grocery list becomes shared: everyone sees what one person adds or buys. Internet is needed. Prices, expenses, tasks and debts stay on your phone only.'},
@@ -63,7 +80,7 @@ const T = {
   calTitle:     {ru:'Календарь', uzc:'Тақвим', uzl:'Taqvim', en:'Calendar'},
   habitsTitle:  {ru:'Привычки', uzc:'Одатлар', uzl:'Odatlar', en:'Habits'},
   todayFree:    {ru:'На сегодня задач нет', uzc:'Бугунга вазифа йўқ', uzl:"Bugunga vazifa yo'q", en:'No tasks for today'},
-  todayDone:    {ru:'Сделано %s из %n', uzc:'%n тадан %s таси бажарилди', uzl:'%n tadan %s tasi bajarildi', en:'%s of %n done'},
+  todayDone:    {ru:'Сделано %s из %n', uzc:'Бажарилди: %s / %n', uzl:'Bajarildi: %s / %n', en:'%s of %n done'},
   todayBuys:    {ru:'Пора купить', uzc:'Сотиб олиш вақти', uzl:'Sotib olish vaqti', en:'Time to buy'},
   todayDebts:   {ru:'Долги на этой неделе', uzc:'Шу ҳафтадаги қарзлар', uzl:'Shu haftadagi qarzlar', en:'Debts due this week'},
   todaySpent:   {ru:'Потрачено сегодня', uzc:'Бугун сарфланди', uzl:'Bugun sarflandi', en:'Spent today'},
@@ -497,7 +514,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch { S = freshState(); }
 normalize();
 const persist = () => { localStorage.setItem(KEY, JSON.stringify(S)); afterPersist(); };
-let tab = localStorage.getItem(KEY + '.tab') || 'tasks';
+let tab = 'home'; // приложение всегда открывается с дашборда
 let monthCursor = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
 
 const t = (k, ...a) => {
@@ -933,6 +950,70 @@ function renderGoals() {
     ${done.length ? `<h3>${t('goalsDone')}</h3>${clist(done, card)}` : ''}` : empty('🎯', 'emptyGoals'));
 }
 
+/* ================= ГЛАВНАЯ ================= */
+function renderHome() {
+  const td = todayIso(), week = addDays(td, 7);
+  const byTime = (a, b) => a.date.localeCompare(b.date) || (a.ord ?? 1e9) - (b.ord ?? 1e9) || ((a.time || '99') + PR_ORDER[a.priority]).localeCompare((b.time || '99') + PR_ORDER[b.priority]);
+  // задачи: сначала сегодняшние, потом просроченные
+  const open = S.tasks.filter(x => !x.done && x.date === td).sort(byTime), late = S.tasks.filter(x => !x.done && x.date && x.date < td).sort(byTime);
+  const done = S.tasks.filter(x => x.done && x.date === td), all = open.length + done.length, rows = [...open, ...late], more = rows.length - 5;
+  const pct = all ? Math.round(done.length / all * 100) : 0;
+  const tasks = `<div class="card h-day"><div class="h-ring" style="--p:${pct}"><b>${all ? pct + '%' : '–'}</b></div>
+      <div class="h-dt"><b>${all ? t('todayDone', done.length, all) : t('todayFree')}</b>${late.length ? `<small class="over">${t('hLate', late.length)}</small>` : ''}
+      ${rows.length ? '' : `<button class="btn ghost small" data-addday="${td}">+ ${t('hAddTask')}</button>`}</div></div>
+    ${rows.length ? clist(rows.slice(0, 5), x => taskRow(x, x.date < td, null)) : ''}
+    ${more > 0 ? `<button class="h-more" data-go="tasks:today">${t('hMore', more)}</button>` : ''}`;
+  const habits = S.habits.filter(h => habitOn(h, td));
+  // деньги
+  const key = td.slice(0, 7), mon = inMonth(S.expenses, key), total = sumOf(mon), income = sumOf(inMonth(S.incomes, key)), left = income - total;
+  const days = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(td, -i); return { d, v: sumOf(S.expenses.filter(e => e.date === d)) }; }), max = Math.max(...days.map(x => x.v));
+  const limits = S.cats.filter(c => c.limit).map(c => ({ c, v: sumOf(mon.filter(e => e.cat === c.id)) })).filter(r => r.v >= r.c.limit * 0.8).sort((a, b) => b.v / b.c.limit - a.v / a.c.limit);
+  const money = `<div class="card"><div class="h-tap" data-go="money:exp"><div><small>${t('hSpentM')}</small><div class="total">${fmtMoney(total)}</div></div>${ICON.right.replace('<svg', '<svg class="go"')}</div>
+      ${income ? `<div class="cat-row h-left"><span>${t(left < 0 ? 'overShort' : 'leftShort')}</span><span class="${left < 0 ? 'over' : 'good-t'}">${fmtMoney(Math.abs(left))}</span></div>` : ''}
+      ${limits.map(({ c, v }) => `<div class="cat-line" data-go="money:exp"><div class="cat-row"><span><span class="dot" style="background:${c.color}"></span>${esc(catName(c))}</span><span class="${v > c.limit ? 'over' : 'near'}">${fmtMoney(v)}<small> / ${fmtNum(c.limit)}</small></span></div>
+        <div class="bar"><i class="${v > c.limit ? 'over' : 'near'}" style="width:${Math.min(100, v / c.limit * 100)}%"></i></div></div>`).join('')}
+      <div class="sep"></div>${max ? `<div class="note">${t('hDays')}</div><div class="mbars h-bars">${days.map(x => `<button data-goday="${x.d}" class="${x.d === td ? 'on' : ''}" title="${fmtDate(x.d)}: ${fmtMoney(x.v)}"><span class="mv">${shortNum(x.v)}</span>
+        <span class="mb"><i style="height:${x.v / max * 100}%"></i></span><small>${WD_SHORT[S.lang][wdOf(x.d)]}</small></button>`).join('')}</div>` : `<div class="note">${t('hNoDays')}</div>`}</div>`;
+  // плитки разделов
+  const goals = S.goals.filter(g => !g.doneAt), avg = goals.length ? Math.round(goals.reduce((s, g) => s + (g.progress || 0), 0) / goals.length) : 0;
+  const buys = S.buys.filter(b => !b.bought), bsum = sumOf(buys.map(b => ({ amount: b.price })));
+  const food = S.products.filter(p => p.inList && !p.got), fsum = food.reduce((s, p) => s + (priceList(p)[0]?.v || 0) * p.qty, 0);
+  const debts = S.debts.filter(d => !d.closed), owe = dir => debts.filter(d => d.dir === dir).reduce((s, d) => s + debtLeft(d), 0), din = owe('in'), dout = owe('out');
+  const tile = (go, ico, k, n, sub) => `<button class="card h-tile" data-go="${go}"><span class="h-tn"><span>${ico} ${t(k)}</span>${n ? `<b>${n}</b>` : ''}</span>${sub}</button>`;
+  const tiles = `<div class="h-tiles">
+    ${tile('goals', '🎯', 'tabGoals', goals.length, goals.length ? `<div class="progress"><i style="width:${avg}%"></i></div><small>${t('hAvg', avg)}</small>` : `<small>${t('hNoGoals')}</small>`)}
+    ${tile('buy', '🛒', 'tabBuy', buys.length, `<small>${buys.length ? (bsum ? fmtMoney(bsum) : t('buyPlanned')) : t('hNoBuys')}</small>`)}
+    ${tile('food:list', '🧺', 'tabFood', food.length, `<small>${food.length ? (fsum ? '≈ ' + fmtMoney(fsum) : t('noPrice')) : t('hNoFood')}</small>`)}
+    ${tile('money:debt', '🤝', 'debtTitle', debts.length, debts.length ? `${din ? `<small>${t('owedToMe')}<br><b class="good-t">${fmtMoney(din)}</b></small>` : ''}${dout ? `<small>${t('iOwe')}<br><b class="over">${fmtMoney(dout)}</b></small>` : ''}` : `<small>${t('hNoDebts')}</small>`)}</div>`;
+  // что впереди: задачи после сегодня, покупки и долги, включая просроченные
+  const soon = [...S.tasks.filter(x => !x.done && x.date > td && x.date <= week).map(x => [x, r => taskRow(r, true, null)]),
+    ...buys.filter(b => b.date && b.date <= week).map(b => [b, buyRow]), ...debts.filter(d => d.date && d.date <= week).map(d => [d, debtRow])]
+    .sort((a, b) => a[0].date.localeCompare(b[0].date) || (a[0].time || '99').localeCompare(b[0].time || '99'));
+  return `<h3 class="day-h h-first"><span>${t('todayTitle')}</span><button class="h-all" data-go="tasks:list">${t('hAll')}</button></h3>${tasks}
+    ${habits.length ? `<h3>${t('habitsTitle')}</h3><div class="hab-chips">${habits.map(h => `<button data-habit="${h.id}" data-hd="${td}" class="${h.log[td] ? 'on' : ''}">${h.log[td] ? ICON.ok : ''}${esc(h.title)}</button>`).join('')}</div>` : ''}
+    <h3>${t('tabMoney')}</h3>${money}${tiles}
+    ${soon.length ? `<h3>${t('hSoon')}</h3>${clist(soon.slice(0, 6), ([x, f]) => f(x))}${soon.length > 6 ? `<button class="h-more" data-go="tasks:cal">${t('hMore', soon.length - 6)}</button>` : ''}` : ''}`;
+}
+function homeClick(e) {
+  const gd = e.target.closest('[data-goday]');
+  if (gd) { calSel = gd.dataset.goday; calCur = null; taskSeg = 'cal'; setTab('tasks'); return true; }
+  const go = e.target.closest('[data-go]');
+  if (!go) return taskClick(e);
+  const [to, seg] = go.dataset.go.split(':');
+  if (to === 'money') { const d = new Date(); monthCursor = { y: d.getFullYear(), m: d.getMonth() }; moneySeg = seg; }
+  if (to === 'food') foodSeg = seg;
+  if (to === 'tasks') taskSeg = seg;
+  setTab(to); return true;
+}
+// «+» на главной: выбрать, что добавить
+function quickAdd() {
+  const items = [['📝', 'kTask', () => taskForm()], ['🛒', 'kBuy', () => buyForm()], ['💸', 'kExp', () => expenseForm()], ['💰', 'kInc', () => incomeForm()],
+    ['🧺', 'kFood', addToListSheet], ['🤝', 'kDebt', () => debtForm()], ['🎯', 'kGoal', () => goalForm()], ['🌱', 'kHabit', () => habitForm()]];
+  sheet(`<h4>${t('hAddWhat')}</h4><div class="h-add">${items.map(([i, k], n) => `<button data-n="${n}"><span>${i}</span>${t(k)}</button>`).join('')}</div>`, (el, close) => {
+    el.querySelector('.h-add').onclick = e => { const b = e.target.closest('button'); if (b) { close(); items[b.dataset.n][2](); } };
+  });
+}
+
 /* ================= TASKS ================= */
 function taskForm(x, preDate, pre) {
   openForm({
@@ -1184,7 +1265,7 @@ function expenseForm(x, preset) {
       if (!v.date) v.date = todayIso();
       if (x) Object.assign(x, v); else S.expenses.unshift({ id: uid(), ...v });
       const [y, m] = v.date.split('-'); monthCursor = { y: +y, m: +m - 1 };
-      toast(limitWarn(v.cat, v.date) || t('tSavedExp', fmtMoney(v.amount))); persist(); setMoneySeg('exp');
+      toast(limitWarn(v.cat, v.date) || t('tSavedExp', fmtMoney(v.amount))); persist(); if (tab === 'home') render(); else setMoneySeg('exp');
     },
     onDelete: x && (() => delItem('expenses', x, fmtMoney(x.amount))),
   });
@@ -1354,6 +1435,7 @@ function renderDebts() {
   return `${blocks ? blocks + `<div class="note" style="margin:0 6px">${t('debtTap')}</div>` : `<div class="empty"><div class="big">🤝</div>${t('emptyDebt')}</div>`}
     ${closed.length ? `<h3>${t('debtClosed')} · ${closed.length}</h3>${clist(closed, row)}` : ''}`;
 }
+const shortNum = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', S.lang === 'en' ? '.' : ',') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : n || '';
 function renderCompare() {
   const { y, m } = monthCursor, key = monthKey(y, m), prev = monthKey(y, m - 1), td = todayIso();
   const cur = key === td.slice(0, 7), day = td.slice(8);
@@ -1366,11 +1448,11 @@ function renderCompare() {
     return { c, n: sumOf(a.filter(f)), p: sumOf(b.filter(f)) };
   }).filter(r => r.n || r.p).sort((p, q) => Math.abs(q.n - q.p) - Math.abs(p.n - p.p));
   const months = [5, 4, 3, 2, 1, 0].map(i => { const k = monthKey(y, m - i); return { k, e: sumOf(inMonth(S.expenses, k)), i: sumOf(inMonth(S.incomes, k)) }; });
-  const max = Math.max(1, ...months.map(x => Math.max(x.e, x.i))), short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', S.lang === 'en' ? '.' : ',') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : n || '';
+  const max = Math.max(1, ...months.map(x => Math.max(x.e, x.i)));
   return `${monthNav()}
     <div class="card"><div class="total">${fmtMoney(A)}</div>${B || A ? `<b class="${diff > 0 ? 'over' : 'good-t'}">${word(diff)}</b>` : ''}<div class="note">${cur ? t('cmpSame', +day) : t('cmpFull')}</div></div>
     <h3>${t('cmpChart')}</h3>
-    <div class="card"><div class="mbars">${months.map(x => `<button data-gomonth="${x.k}" class="${x.k === key ? 'on' : ''}"><span class="mv">${short(x.e)}</span>
+    <div class="card"><div class="mbars">${months.map(x => `<button data-gomonth="${x.k}" class="${x.k === key ? 'on' : ''}"><span class="mv">${shortNum(x.e)}</span>
       <span class="mb"><i style="height:${x.e / max * 100}%"></i><i class="inc" style="height:${x.i / max * 100}%"></i></span><small>${MONTHS[S.lang][+x.k.slice(5) - 1].slice(0, 3)}</small></button>`).join('')}</div>
       <div class="mleg"><span><i></i>${t('segExp')}</span><span><i class="inc"></i>${t('segInc')}</span></div></div>
     ${cats.length ? `<h3>${t('cmpByCat')}</h3>${clist(cats, r => `<div class="crow item"><div class="body"><span class="dot" style="background:${r.c?.color || '#999'}"></span><span class="name">${esc(catName(r.c))}</span> <small>${t('cmpWas', fmtMoney(r.p))}</small></div>
@@ -2005,9 +2087,9 @@ async function delItem(coll, item, label) {
   if (!yes) return;
   S[coll] = S[coll].filter(i => i.id !== item.id); persist(); render(); toast(t('tDeleted', name));
 }
-const RENDER = { goals: renderGoals, tasks: renderTasks, buy: renderBuy, food: renderFood, money: renderMoney, settings: renderSettings };
-const COLL = { goals: 'goals', tasks: 'tasks', buy: 'buys', money: 'expenses' };
-const FORM = { goals: goalForm, tasks: x => x ? taskForm(x) : taskSeg === 'habits' ? habitForm() : taskForm(null, taskSeg === 'cal' ? calSel : undefined), buy: buyForm, money: x => x ? expenseForm(x) : ({ inc: incomeForm, debt: debtForm }[moneySeg] || expenseForm)(),
+const RENDER = { home: renderHome, goals: renderGoals, tasks: renderTasks, buy: renderBuy, food: renderFood, money: renderMoney, settings: renderSettings };
+const COLL = { home: 'tasks', goals: 'goals', tasks: 'tasks', buy: 'buys', money: 'expenses' };
+const FORM = { home: x => x ? taskForm(x) : quickAdd(), goals: goalForm, tasks: x => x ? taskForm(x) : taskSeg === 'habits' ? habitForm() : taskForm(null, taskSeg === 'cal' ? calSel : undefined), buy: buyForm, money: x => x ? expenseForm(x) : ({ inc: incomeForm, debt: debtForm }[moneySeg] || expenseForm)(),
   food: () => foodSeg === 'prices' ? productForm() : foodSeg === 'trend' ? addPriceForm() : foodSeg === 'stores' ? storeForm() : addToListSheet() };
 
 function applyTheme() {
@@ -2024,16 +2106,17 @@ function applyStatic() {
 }
 function render() {
   applyStatic();
-  if (!RENDER[tab]) tab = 'tasks';
+  if (!RENDER[tab]) tab = 'home';
   $('#view').innerHTML = RENDER[tab]();
   if (tab === 'food' && foodSeg === 'prices') filterPrices();
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('#tabs button, #gear').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#fab').classList.toggle('hidden', tab === 'settings');
-  $('#mic').classList.toggle('hidden', tab === 'settings'); $('#mic').title = t('vTitle');
+  $('#mic').classList.toggle('hidden', tab === 'settings'); $('#mic').title = t('vTitle'); $('#gear').title = t('tabSettings');
 }
-function setTab(x) { tab = x; localStorage.setItem(KEY + '.tab', x); scrollTo(0, 0); render(); }
+function setTab(x) { tab = x; scrollTo(0, 0); render(); }
 
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
+$('#gear').onclick = () => setTab(tab === 'settings' ? 'home' : 'settings');
 $('#mic').innerHTML = ICON.mic; $('#mic').onclick = voiceSheet;
 $('#fab').onclick = () => FORM[tab] && FORM[tab]();
 
@@ -2088,6 +2171,7 @@ $('#view').addEventListener('click', async e => {
   if (drag.justEnded) return;
   if (tab === 'food') return foodClick(e);
   if (tab === 'money' && moneyClick(e)) return;
+  if (tab === 'home' && homeClick(e)) return;
   if (tab === 'tasks' && taskClick(e)) return;
   const card = e.target.closest('[data-id]');
   const item = card && S[COLL[tab]]?.find(i => i.id === card.dataset.id);
@@ -2095,7 +2179,7 @@ $('#view').addEventListener('click', async e => {
   const addDay = e.target.closest('[data-addday]');
   if (addDay) return taskForm(null, addDay.dataset.addday);
   if (e.target.closest('[data-check]') && item) {
-    if (tab === 'tasks') { 
+    if (tab === 'tasks' || tab === 'home') {
       item.done = !item.done;
       const next = item.done ? spawnNext('tasks', item, 'done') : (unspawn('tasks', item, 'done'), '');
       persist(); render(); if (item.done) toast(next ? t('tNextRepeat', item.title, fmtDate(next)) : t('tTaskDone', item.title));
@@ -2205,8 +2289,11 @@ render();
 famLoop(); setInterval(famLoop, 1000);
 readPerm().then(() => { syncReminders(); if (tab === 'settings') render(); });
 autoBackup();
+let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  // вернулись спустя 10 минут и ничего не заполняют: снова дашборд со свежими данными
+  if (!$('#layer').children.length) { if (Date.now() - hiddenAt > 600000) setTab('home'); else if (tab === 'home') render(); }
   famLast = 0; famLoop();
   remindSig = null; readPerm().then(syncReminders); autoBackup();
 });
