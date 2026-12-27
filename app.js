@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -571,7 +571,8 @@ function sheet(html, onMount, onDismiss) {
   bd.className = 'backdrop';
   bd.innerHTML = `<div class="sheet">${html}</div>`;
   const close = () => { closePopups(); bd.remove(); };
-  bd.addEventListener('mousedown', e => { if (e.target === bd) { close(); onDismiss && onDismiss(); } });
+  bd.dismiss = () => { close(); onDismiss && onDismiss(); };
+  bd.addEventListener('mousedown', e => { if (e.target === bd) bd.dismiss(); });
   $('#layer').appendChild(bd);
   onMount && onMount(bd.querySelector('.sheet'), close);
   return close;
@@ -2176,6 +2177,7 @@ function applyStatic() {
 function render() {
   applyStatic();
   if (!RENDER[tab]) tab = 'home';
+  trackScreen();
   $('#view').innerHTML = RENDER[tab]();
   if (tab === 'food' && foodSeg === 'prices') filterPrices();
   document.querySelectorAll('#tabs button, #gear').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -2185,6 +2187,61 @@ function render() {
 function setTab(x) {
   if (x === 'home' && tab !== 'home') { const d = new Date(); monthCursor = { y: d.getFullYear(), m: d.getMonth() }; allCats = false; }
   tab = x; scrollTo(0, 0); render(); }
+
+/* ================= ЖЕСТ И КНОПКА «НАЗАД» ================= */
+// Порядок: выпадающий список → окно → предыдущий экран → с главной приложение закрывается.
+// trail — пройденные экраны; каждый встречается один раз, на главной путь обнуляется.
+let trail = [], curScreen = 'home';
+const screenId = () => tab + ({ tasks: ':' + taskSeg, food: ':' + foodSeg, money: ':' + moneySeg }[tab] || '');
+function trackScreen() {
+  const now = screenId();
+  if (now !== curScreen) { trail = now === 'home' ? [] : [...trail.filter(x => x !== now && x !== curScreen), curScreen]; curScreen = now; }
+  syncHistory();
+}
+const openSheets = () => document.querySelectorAll('#layer .backdrop');
+const hasPopup = () => !!document.querySelector('.dd,.cal');
+function goBack() {
+  if (hasPopup()) { closePopups(); return true; }
+  const sheets = openSheets();
+  if (sheets.length) { sheets[sheets.length - 1].dismiss(); return true; }
+  if (!trail.length) return false;
+  curScreen = trail.pop();
+  const [to, seg] = curScreen.split(':');
+  if (to === 'tasks') { taskSeg = seg; localStorage.setItem(KEY + '.tasks', seg); }
+  if (to === 'food') { foodSeg = seg; localStorage.setItem(KEY + '.food', seg); }
+  if (to === 'money') { moneySeg = seg; localStorage.setItem(KEY + '.money', seg); }
+  setTab(to); return true;
+}
+// На сайте «Назад» идёт по истории браузера: держим в ней столько записей, сколько шагов назад есть в приложении.
+const backDepth = () => trail.length + openSheets().length + (hasPopup() ? 1 : 0);
+const histDepth = () => (history.state && history.state.k) || 0;
+let histTimer = 0, histMoving = false;
+function syncHistory() {
+  if (NATIVE) return;
+  clearTimeout(histTimer);
+  histTimer = setTimeout(() => {
+    if (histMoving) return;
+    const need = backDepth(); let have = histDepth();
+    while (have < need) history.pushState({ k: ++have }, '');
+    if (have > need) { histMoving = true; history.go(need - have); }
+  });
+}
+function initBack() {
+  if (NATIVE) {
+    const App = window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (App) App.addListener('backButton', () => { if (!goBack()) App.exitApp(); });
+    return;
+  }
+  history.scrollRestoration = 'manual';
+  addEventListener('popstate', () => {
+    if (histMoving) histMoving = false;
+    else while (backDepth() > histDepth() && goBack());
+    syncHistory();
+  });
+  const mo = new MutationObserver(syncHistory);
+  mo.observe($('#layer'), { childList: true }); mo.observe(document.body, { childList: true });
+}
+initBack();
 
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); };
 $('#gear').onclick = () => setTab(tab === 'settings' ? 'home' : 'settings');
