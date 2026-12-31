@@ -66,12 +66,12 @@ let fxPoint = null, fxTick = '';
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.sheet')) fxPoint = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
 // какую галочку нажали: после перерисовки она «отпружинит»
 document.addEventListener('click', e => {
-  const b = e.target.closest('.check,.hab-chips button,.hab-d button'); fxTick = '';
+  const b = e.target.closest('.check,.shop,.hab-chips button,.hab-d button'); fxTick = '';
   if (!b) return;
-  const own = Object.entries(b.dataset).filter(([, v]) => v), row = own.length ? b : b.closest('.crow,.card');
+  const own = b.matches('.shop') ? [] : Object.entries(b.dataset).filter(([, v]) => v), row = own.length ? b : b.closest('.crow,.card');
   const at = own.length ? own : row ? Object.entries(row.dataset).filter(([k]) => k !== 'grp') : [];
   if (!at.length) return;
-  fxTick = at.map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('') + (row === b ? '' : ' .check');
+  fxTick = at.map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('') + (own.length ? '' : ' .check');
 }, true);
 
 const sheetFrom = (c, p) => {
@@ -117,7 +117,7 @@ const TAB_ORDER = ['home', 'goals', 'tasks', 'buy', 'food', 'money', 'settings']
 const ROLL = '.total,.m-left b,.h-tn b,.h-ring b,.m-cat>b,.g-cnt,.qv,.hab-s';
 const fxSeen = new Map();
 let fxScreen = null, fxStart = 0, fxTimer = 0;
-const rowsOf = v => { const n = {}; return [...v.querySelectorAll('.crow[data-id]')].map(el => { const k = el.dataset.id; n[k] = (n[k] || 0) + 1; return [k + '#' + n[k], el]; }); };
+const rowsOf = v => { const n = {}; return [...v.querySelectorAll('.crow[data-id],.crow[data-pid]')].map(el => { const k = el.dataset.id || el.dataset.pid; n[k] = (n[k] || 0) + 1; return [k + '#' + n[k], el]; }); };
 function fxBefore(v) {
   if (still() || fxScreen !== screenId()) return null;
   return new Map(rowsOf(v).slice(0, 80).map(([k, el]) => [k, el.getBoundingClientRect().top]));

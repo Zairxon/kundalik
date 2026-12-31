@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -35,6 +35,8 @@ const T = {
   hAvg:         {ru:'Выполнено в среднем %s%', uzc:'Ўртача %s% бажарилди', uzl:"O'rtacha %s% bajarildi", en:'%s% done on average'},
   hNoGoals:     {ru:'Поставьте первую цель', uzc:'Биринчи мақсадни қўйинг', uzl:"Birinchi maqsadni qo'ying", en:'Set your first goal'},
   hNoBuys:      {ru:'Ничего не запланировано', uzc:'Режалаштирилмаган', uzl:'Rejalashtirilmagan', en:'Nothing planned'},
+  hFoodAll:     {ru:'Весь список', uzc:'Бутун рўйхат', uzl:"Butun ro'yxat", en:'Full list'},
+  hFoodAdd:     {ru:'Добавить продукты', uzc:'Маҳсулот қўшиш', uzl:"Mahsulot qo'shish", en:'Add groceries'},
   hNoFood:      {ru:'Список пуст', uzc:'Рўйхат бўш', uzl:"Ro'yxat bo'sh", en:'The list is empty'},
   hNoDebts:     {ru:'Долгов нет', uzc:'Қарз йўқ', uzl:"Qarz yo'q", en:'No debts'},
   hSoon:        {ru:'Ближайшие 7 дней', uzc:'Яқин 7 кун', uzl:'Yaqin 7 kun', en:'Next 7 days'},
@@ -1053,22 +1055,32 @@ function renderHome() {
   const goals = S.goals.filter(g => !g.doneAt), avg = goals.length ? Math.round(goals.reduce((s, g) => s + (g.progress || 0), 0) / goals.length) : 0;
   const buys = S.buys.filter(b => !b.bought), bsum = sumOf(buys.map(b => ({ amount: b.price })));
   const food = S.products.filter(p => p.inList && !p.got), fsum = food.reduce((s, p) => s + (priceList(p)[0]?.v || 0) * p.qty, 0);
+  // список покупок виден, пока в нём есть некупленное; тогда плитка «Продукты» не нужна
+  const basket = food.length ? [...food.sort(byCat), ...S.products.filter(p => p.inList && p.got).sort(byCat)] : [];
+  const shop = basket.length ? `<h3 class="day-h"><span>🧺 ${t('tabFood')} · ${basket.length - food.length}/${basket.length}</span><button class="h-all" data-go="food:list">${t('hFoodAll')}</button></h3>
+    ${clist(basket, shopRow)}<button class="h-more" data-shopadd>+ ${t('hFoodAdd')}${fsum ? ` <small>≈ ${fmtMoney(fsum)}</small>` : ''}</button>` : '';
   const debts = S.debts.filter(d => !d.closed), owe = dir => debts.filter(d => d.dir === dir).reduce((s, d) => s + debtLeft(d), 0), din = owe('in'), dout = owe('out');
   const tile = (go, ico, k, n, sub) => `<button class="card h-tile" data-go="${go}"><span class="h-tn"><span>${ico} ${t(k)}</span>${n ? `<b>${n}</b>` : ''}</span>${sub}</button>`;
   const tiles = `<div class="h-tiles">
     ${tile('goals', '🎯', 'tabGoals', goals.length, goals.length ? `<div class="progress"><i style="width:${avg}%"></i></div><small>${t('hAvg', avg)}</small>` : `<small>${t('hNoGoals')}</small>`)}
     ${tile('buy', '🛒', 'tabBuy', buys.length, `<small>${buys.length ? (bsum ? fmtMoney(bsum) : t('buyPlanned')) : t('hNoBuys')}</small>`)}
-    ${tile('food:list', '🧺', 'tabFood', food.length, `<small>${food.length ? (fsum ? '≈ ' + fmtMoney(fsum) : t('noPrice')) : t('hNoFood')}</small>`)}
+    ${shop ? '' : tile('food:list', '🧺', 'tabFood', 0, `<small>${t('hNoFood')}</small>`)}
     ${tile('money:debt', '🤝', 'debtTitle', debts.length, debts.length ? `${din ? `<small>${t('owedToMe')}<br><b class="good-t">${fmtMoney(din)}</b></small>` : ''}${dout ? `<small>${t('iOwe')}<br><b class="over">${fmtMoney(dout)}</b></small>` : ''}` : `<small>${t('hNoDebts')}</small>`)}</div>`;
   // что впереди: задачи после сегодня, покупки и долги, включая просроченные
   const soon = [...S.tasks.filter(x => !x.done && x.date > td && x.date <= week).map(x => [x, r => taskRow(r, true, null)]),
     ...buys.filter(b => b.date && b.date <= week).map(b => [b, buyRow]), ...debts.filter(d => d.date && d.date <= week).map(d => [d, debtRow])]
     .sort((a, b) => a[0].date.localeCompare(b[0].date) || (a[0].time || '99').localeCompare(b[0].time || '99'));
-  return `<h3 class="day-h h-first"><span>${t('todayTitle')}</span><button class="h-all" data-go="tasks:list">${t('hAll')}</button></h3>${tasks}
+  return `<h3 class="day-h h-first"><span>${t('todayTitle')}</span><button class="h-all" data-go="tasks:list">${t('hAll')}</button></h3>${tasks}${shop}
     ${habits.length ? `<h3>${t('habitsTitle')}</h3><div class="hab-chips">${habits.map(h => `<button data-habit="${h.id}" data-hd="${td}" class="${h.log[td] ? 'on' : ''}">${h.log[td] ? ICON.ok : ''}${esc(h.title)}</button>`).join('')}</div>` : ''}
     <h3 class="day-h"><span>${t('tabMoney')}</span><button class="h-all" data-go="money:exp">${t('hRecords')}</button></h3>${money}${tiles}
     ${soon.length ? `<h3>${t('hSoon')}</h3>${clist(soon.slice(0, 6), ([x, f]) => f(x))}${soon.length > 6 ? `<button class="h-more" data-go="tasks:cal">${t('hMore', soon.length - 6)}</button>` : ''}` : ''}`;
 }
+const shopRow = p => {
+  const b = priceList(p)[0];
+  return `<div class="crow item shop ${p.got ? 'done' : ''}" data-pid="${p.id}"><button class="check ${p.got ? 'on' : ''}"></button>
+    <div class="body"><span class="pc-ico">${pcatById(p.pc).emoji}</span><span class="name">${esc(prodName(p))}</span> ${famWho(p)}
+      ${b && !p.got ? `<small class="line">${esc(b.s.name)} · ${fmtMoney(b.v * p.qty)}</small>` : ''}</div><small class="shop-q">${qtyLabel(p)}</small></div>`;
+};
 // единственная сводка по расходам: месяц, остаток, категории с лимитами, последние 7 дней
 let allCats = false;
 function moneyCard() {
@@ -1096,6 +1108,13 @@ function moneyCard() {
     ${cats.length ? `<div class="note">${t('limitTap')}</div>` : `<button class="btn ghost small" data-limit="">${t('limitAdd')}</button>`}${week}</div>`;
 }
 function homeClick(e) {
+  const sr = e.target.closest('.shop');
+  if (sr) { // отметка по нажатию на всю строку; последняя завершает покупку, и список уходит с главной
+    const p = S.products.find(x => x.id === sr.dataset.pid); p.got = !p.got; persist(); render();
+    if (!S.products.some(x => x.inList && !x.got)) finishShopping();
+    return true;
+  }
+  if (e.target.closest('[data-shopadd]')) { addToListSheet(); return true; }
   const lm = e.target.closest('[data-limit]');
   if (lm) { limitForm(catById(lm.dataset.limit)); return true; }
   if (e.target.closest('[data-allcats]')) { allCats = !allCats; render(); return true; }

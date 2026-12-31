@@ -554,4 +554,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 @keyframes e-ring{from{--p:0}}
 @keyframes e-wipe{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
 @media (prefers-reduced-motion:reduce){.tabs::before,.toast{transition:none}.dd,.cal{animation:none}}
+/* список продуктов на главной */
+.shop{cursor:pointer}
+.shop-q{flex:none;padding-right:8px}
+.h-tile:last-child:nth-child(odd){grid-column:1/-1}
 .day-add{background:var(--pop);border:1px solid var(--line)}
