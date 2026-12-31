@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const SITE = 'https://zairxon.github.io/kundalik/';
 const APK_URL = 'https://github.com/Zairxon/kundalik/releases/download/latest/kundalik.apk';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -387,8 +387,23 @@ const T = {
   sTomorrow:    {ru:'Завтра', uzc:'Эртага', uzl:'Ertaga', en:'Tomorrow'},
   noDateShort:  {ru:'без даты', uzc:'санасиз', uzl:'sanasiz', en:'no date'},
   themeChanged: {ru:'Тема оформления: %s', uzc:'Безак мавзуси: %s', uzl:'Bezak mavzusi: %s', en:'Theme: %s'},
+  wallTitle:    {ru:'Фон приложения', uzc:'Илова фони', uzl:'Ilova foni', en:'App background'},
+  wallPick:     {ru:'Выбрать картинку', uzc:'Расм танлаш', uzl:'Rasm tanlash', en:'Choose a picture'},
+  wallOther:    {ru:'Другая картинка', uzc:'Бошқа расм', uzl:'Boshqa rasm', en:'Another picture'},
+  wallReset:    {ru:'Вернуть стандартный', uzc:'Аслига қайтариш', uzl:'Asliga qaytarish', en:'Restore default'},
+  wallDim:      {ru:'Приглушить картинку, чтобы текст читался', uzc:'Матн ўқилиши учун расмни хиралаштириш', uzl:"Matn o'qilishi uchun rasmni xiralashtirish", en:'Dim the picture so the text stays readable'},
+  wallDim1:     {ru:'Слабо', uzc:'Кам', uzl:'Kam', en:'Light'},
+  wallDim2:     {ru:'Средне', uzc:'Ўртача', uzl:"O'rtacha", en:'Medium'},
+  wallDim3:     {ru:'Сильно', uzc:'Кучли', uzl:'Kuchli', en:'Strong'},
+  wallNote:     {ru:'Картинка хранится только на этом устройстве и не входит в резервную копию.', uzc:'Расм фақат шу қурилмада сақланади ва захира нусхага кирмайди.', uzl:'Rasm faqat shu qurilmada saqlanadi va zaxira nusxaga kirmaydi.', en:'The picture stays on this device only and is not part of the backup.'},
+  wallSaved:    {ru:'Фон приложения изменён', uzc:'Илова фони ўзгартирилди', uzl:"Ilova foni o'zgartirildi", en:'App background changed'},
+  wallBack:     {ru:'Вернулся стандартный фон', uzc:'Стандарт фон қайтарилди', uzl:'Standart fon qaytarildi', en:'Default background restored'},
+  wallBad:      {ru:'Не удалось открыть картинку. Выберите другую.', uzc:'Расмни очиб бўлмади. Бошқасини танланг.', uzl:"Rasmni ochib bo'lmadi. Boshqasini tanlang.", en:'Could not open the picture. Choose another one.'},
+  allDone:      {ru:'Все дела на сегодня сделаны', uzc:'Бугунги барча ишлар бажарилди', uzl:'Bugungi barcha ishlar bajarildi', en:'Everything for today is done'},
+  checking:     {ru:'Проверяю…', uzc:'Текширилмоқда…', uzl:'Tekshirilmoqda…', en:'Checking…'},
 };
 const THEMES = [
+  ['silk',     '#1f140e', '#4a3527', '#ecc47f', {ru:'Графит', uzc:'Графит', uzl:'Grafit', en:'Graphite'}],
   ['warm',     '#f6f2ea', '#fffdf8', '#c2643b', {ru:'Тёплая', uzc:'Илиқ', uzl:'Iliq', en:'Warm'}],
   ['light',    '#f3f4f6', '#ffffff', '#2f6fd6', {ru:'Светлая', uzc:'Ёруғ', uzl:"Yorug'", en:'Light'}],
   ['mint',     '#edf5f0', '#fbfefc', '#2f8a5b', {ru:'Мятная', uzc:'Ялпиз', uzl:'Yalpiz', en:'Mint'}],
@@ -492,14 +507,15 @@ function freshState() {
   return {
     lang: 'ru', goals: [], tasks: [], buys: [], expenses: [],
     cats: DEFAULT_CATS.map(([id, color, names]) => ({ id, color, names })),
-    theme: 'warm', stores: [], products: seedProducts(),
+    theme: 'silk', stores: [], products: seedProducts(),
   };
 }
 function seedProducts() {
   return PRESET_PRODUCTS.map(([key, unit, names]) => ({ id: 'p_' + key, names, unit, pc: PRESET_PC[key] || 'other', prices: {}, pdates: {}, hist: {}, inList: false, qty: 1, got: false }));
 }
 function normalize() {
-  S.theme = THEMES.some(x => x[0] === S.theme) ? S.theme : 'warm';
+  if (!S.look) { S.look = 1; S.theme = 'silk'; } // 1.13: новое оформление включается один раз, тему можно сменить в настройках
+  S.theme = THEMES.some(x => x[0] === S.theme) ? S.theme : 'silk';
   if (!Array.isArray(S.incomes)) S.incomes = [];
   if (!Array.isArray(S.debts)) S.debts = [];
   if (!Array.isArray(S.habits)) S.habits = [];
@@ -570,11 +586,12 @@ function sheet(html, onMount, onDismiss) {
   const bd = document.createElement('div');
   bd.className = 'backdrop';
   bd.innerHTML = `<div class="sheet">${html}</div>`;
-  const close = () => { closePopups(); bd.remove(); };
+  const close = () => { closePopups(); sheetClose(bd); };
   bd.dismiss = () => { close(); onDismiss && onDismiss(); };
   bd.addEventListener('mousedown', e => { if (e.target === bd) bd.dismiss(); });
   $('#layer').appendChild(bd);
   onMount && onMount(bd.querySelector('.sheet'), close);
+  sheetOpen(bd);
   return close;
 }
 function confirmBox({ title, msg, ok, okClass = 'danger', cancel }) {
@@ -936,7 +953,7 @@ function syncGoals() {
     const n = st.filter(x => x.done).length;
     g.progress = Math.floor(n / st.length * 100);
     if (n < st.length) g.doneAt = null;
-    else if (!g.doneAt) { g.doneAt = todayIso(); delete g.folded; setTimeout(() => toast(t('tGoalDone', g.title))); }
+    else if (!g.doneAt) { g.doneAt = todayIso(); delete g.folded; setTimeout(() => celebrate(t('tGoalDone', g.title))); }
   });
 }
 function addSteps(g, titles, rest = {}) {
@@ -965,7 +982,7 @@ function goalForm(g) {
       ids.forEach((id, i) => { const x = S.tasks.find(x => x.id === id); if (x) x.title = names[i]; });
       const fresh = names.slice(ids.length).filter(Boolean); if (fresh.length) addSteps(item, fresh);
       if (stepsOf(item).length) toast(t('tSavedGoal', item.title));
-      else if (item.progress >= 100 && !item.doneAt) { item.doneAt = todayIso(); toast(t('tGoalDone', item.title)); }
+      else if (item.progress >= 100 && !item.doneAt) { item.doneAt = todayIso(); celebrate(t('tGoalDone', item.title)); }
       else { if (item.progress < 100) item.doneAt = null; toast(t('tSavedGoal', item.title)); }
       persist(); render();
     },
@@ -1012,7 +1029,9 @@ function goalClick(e) {
 function toggleTask(item) {
   item.done = !item.done;
   const next = item.done ? spawnNext('tasks', item, 'done') : (unspawn('tasks', item, 'done'), '');
-  persist(); render(); if (item.done) toast(next ? t('tNextRepeat', item.title, fmtDate(next)) : t('tTaskDone', item.title));
+  persist(); render();
+  if (item.done && item.date && item.date <= todayIso() && !S.tasks.some(x => !x.done && x.date && x.date <= todayIso())) return celebrate(t('allDone'));
+  if (item.done) toast(next ? t('tNextRepeat', item.title, fmtDate(next)) : t('tTaskDone', item.title));
 }
 
 /* ================= ГЛАВНАЯ ================= */
@@ -2040,6 +2059,7 @@ function renderSettings() {
     <h3>${t('theme')}</h3>
     <div class="card themes">${THEMES.map(([id, bg, card, acc, names]) => `<button data-theme-pick="${id}" class="${S.theme === id ? 'on' : ''}">
       <span class="sw" style="background:${bg}"><i style="background:${card}"></i><b style="background:${acc}"></b></span><span>${names[S.lang]}</span></button>`).join('')}</div>
+    ${wallBlock()}
     <h3>${t('categories')}</h3>
     <div class="card">${cats}<div style="margin-top:10px"><button class="btn ghost small" id="addCat">+ ${t('addCategory')}</button></div></div>
     <h3>${t('pcatsTitle')}</h3>
@@ -2178,8 +2198,10 @@ function render() {
   applyStatic();
   if (!RENDER[tab]) tab = 'home';
   trackScreen();
-  $('#view').innerHTML = RENDER[tab]();
+  const v = $('#view'), was = fxBefore(v);
+  v.innerHTML = RENDER[tab]();
   if (tab === 'food' && foodSeg === 'prices') filterPrices();
+  fxAfter(v, was);
   document.querySelectorAll('#tabs button, #gear').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#fab').classList.toggle('hidden', tab === 'settings');
   $('#mic').classList.toggle('hidden', tab === 'settings'); $('#mic').title = t('vTitle'); $('#gear').title = t('tabSettings');
@@ -2315,13 +2337,14 @@ $('#view').addEventListener('click', async e => {
   const step = e.target.closest('[data-step]');
   if (step && item) {
     item.progress = Math.max(0, Math.min(100, (item.progress || 0) + +step.dataset.step));
-    if (item.progress >= 100) { item.doneAt = todayIso(); toast(t('tGoalDone', item.title)); }
+    if (item.progress >= 100) { item.doneAt = todayIso(); celebrate(t('tGoalDone', item.title)); }
     persist(); render(); return;
   }
   const mn = e.target.closest('[data-month]');
   if (mn) { let { y, m } = monthCursor; m += +mn.dataset.month; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } monthCursor = { y, m }; render(); return; }
 
   // settings
+  if (wallClick(e)) return;
   const tp = e.target.closest('[data-theme-pick]');
   if (tp) { S.theme = tp.dataset.themePick; persist(); render(); toast(t('themeChanged', THEMES.find(x => x[0] === S.theme)[4][S.lang])); return; }
   if (e.target.closest('#langPick')) {
@@ -2358,12 +2381,13 @@ $('#view').addEventListener('click', async e => {
   if (e.target.closest('#rmTest')) return testReminder();
   if (e.target.closest('#exportBtn')) return exportBackup();
   if (e.target.closest('#importBtn')) return $('#importFile').click();
-  if (e.target.closest('#checkUpd')) return checkUpdate(true);
+  if (e.target.closest('#checkUpd')) return busyBtn(e.target.closest('#checkUpd'), t('checking'), () => checkUpdate(true));
 });
 $('#view').addEventListener('input', e => { if (e.target.id === 'pSearch') { pQuery = e.target.value; filterPrices(); } });
 $('#view').addEventListener('change', async e => {
-  if (e.target.id !== 'importFile') return;
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (e.target.id !== 'importFile' && e.target.id !== 'wallFile') return;
+  const f = e.target.files[0], wall = e.target.id === 'wallFile'; if (!f) return;
+  e.target.value = ''; if (wall) return wallSet(f);
   try {
     const j = JSON.parse(await f.text());
     if (j.app !== 'kundalik' || !j.data || !Array.isArray(j.data.tasks)) throw 0;
@@ -2408,7 +2432,7 @@ if (location.protocol !== 'file:' || NATIVE) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
 }
 
-render();
+render(); initWall();
 
 /* запуск напоминаний и копии */
 famLoop(); setInterval(famLoop, 1000);
